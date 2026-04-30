@@ -1,0 +1,181 @@
+
+<style>
+#shopify-section-{{ section_id }}{
+  --dm-tl-text: {{ configs.text_color | default: '#111111' }};
+  --dm-tl-bg: transparent;
+  --dm-tl-gap-y: clamp(20px, 4vw, 48px);
+  --dm-tl-gap-x: clamp(12px, 3vw, 32px);
+  --dm-tl-nav-count: {{ nav_count | default: section.blocks.size }};
+  --dm-tl-dot-size: 12px;
+  --dm-tl-image-radius: {{ configs.image_radius | default: 12 }}px;
+  --dm-tl-image-max-m: 410px; 
+
+  --dm-tl-h2: clamp(20px, 3.4vw, 36px);
+  --dm-tl-sub: clamp(12px, 1.8vw, 14px);
+  --dm-tl-p: clamp(14px, 2vw, 16px);
+}
+
+@media (min-width:700px){
+  #shopify-section-{{ section_id }}{ --dm-tl-dot-size: 16px; }
+}
+
+.dm-tl-section{overflow:clip;color:var(--dm-tl-text)}
+.dm-tl-section--page{max-width:var(--container-max-width,1200px);margin-inline:auto;padding-inline:clamp(16px,4vw,32px)}
+.dm-tl-section--full{width:100%}
+
+.dm-tl-bg{
+  {% if has_bg and configs.background_gradient != blank %}background: {{ configs.background_gradient }};{% endif %}
+  {% if has_bg and configs.background_gradient == blank %}background: {{ configs.background }};{% endif %}
+}
+
+.dm-tl{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--dm-tl-gap-y)}
+
+.dm-tl-slider{position:relative;transition:max-height .35s ease}
+.dm-tl-slide{
+  position:absolute; inset:0;
+  display:grid; gap: clamp(16px, 3vw, 24px);
+  grid-template-columns:minmax(0,1fr); align-items:start;
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .35s ease, visibility .35s ease;
+}
+.dm-tl-slide.is-active{
+  position:relative; opacity:1; visibility:visible; pointer-events:auto;
+}
+
+@media (min-width:1000px){
+  .dm-tl-slide{grid-template-columns:1fr 1fr; gap: var(--dm-tl-gap-x)}
+  .dm-tl-image-wrap{padding-right:16.5%}
+}
+
+.dm-tl-image-wrap{position:relative}
+.dm-tl-image{
+  width:100%; max-width:var(--dm-tl-image-max-m); margin-inline:auto; display:block;
+  border-radius:var(--dm-tl-image-radius); height:auto; object-fit:cover;
+}
+@media (min-width:1000px){
+  .dm-tl-image{max-width:none}
+}
+
+.dm-tl-content{display:grid; gap: clamp(10px,2vw,16px); text-align:center}
+@media (min-width:1000px){ .dm-tl-content{text-align:left} }
+.dm-tl-sub{font-size:var(--dm-tl-sub); font-weight:700; margin:0}
+.dm-tl-title{
+  font-size:var(--dm-tl-h2); line-height:1.2; margin:0;
+  color: {{ configs.text_color | default: '#111111' }};
+}
+.dm-tl-text{font-size:var(--dm-tl-p)}
+.dm-tl-text :is(p,ul,ol){margin:0 0 .65em 0}
+.dm-tl-text :is(ul,ol){padding-left:1.1em}
+.dm-tl-controls{display:grid; gap: clamp(12px, 2vw, 16px)}
+.dm-tl-nav-wrap{position:relative; width:100%}
+.dm-tl-nav-bar{
+  position:absolute; left:0; right:0; top: 22%; height:2px;
+  background: color-mix(in srgb, var(--dm-tl-text) 12%, transparent);
+}
+
+.dm-tl-nav{
+  display:grid;
+  grid-template-columns: repeat(var(--dm-tl-nav-count), minmax(100px, 1fr));
+  gap: clamp(8px,1.5vw,16px);
+  width:max-content; min-width:100%;
+  overflow-x:auto; padding-top: calc(var(--dm-tl-dot-size)/2);
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+  justify-items:center;
+  align-items:start;
+}
+.dm-tl-nav-item{
+  appearance:none; border:0; background:none; color:inherit; cursor:pointer;
+  text-align:center; display:grid; align-content:flex-start; gap:6px;
+  min-width:100px; max-width:200px;
+  padding-right:0; 
+  position:relative;
+  padding-top:10px;
+}
+.dm-tl-nav-item::before{
+  content:""; width:var(--dm-tl-dot-size); height:var(--dm-tl-dot-size);
+  border-radius:999px; border:2px solid var(--dm-tl-text); background:#fff;
+  position:absolute; top:0; left:50%;
+  transform: translate(-50%, calc(var(--dm-tl-dot-size)*-0.5)); 
+  transition: background-color .2s ease, border-color .2s ease;
+}
+.dm-tl-nav-label{
+  font-weight:700; opacity:.55; transition:opacity .2s ease;
+  display:block; margin-top:5px; 
+}
+.dm-tl-nav-item[aria-current="true"] .dm-tl-nav-label{opacity:1}
+.dm-tl-nav-item[aria-current="true"]::before{background: var(--dm-tl-text)}
+
+.dm-tl-buttons{display:none; gap:10px; margin-top: -6px}
+@media (min-width:1000px){
+  .dm-tl-controls{
+    display:flex; align-items:flex-start; gap: clamp(12px, 2vw, 16px);
+  }
+  .dm-tl-nav-wrap{flex:1 1 auto}
+  .dm-tl-buttons{
+    display:flex; margin-inline-start:auto; align-self:center;
+  }
+}
+.dm-tl-btn{
+  width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  border:1px solid rgba(0,0,0,.08); background:#fff; color:#111;
+  box-shadow:0 2px 10px rgba(0,0,0,.06); cursor:pointer;
+}
+.dm-tl-btn[disabled]{opacity:.45; cursor:not-allowed}
+
+[data-dm-tl-effect="fade"] .dm-tl-slide{transition:opacity .35s ease, visibility .35s ease}
+
+[data-dm-tl-effect="reveal"] .dm-tl-image{clip-path: inset(100% 0 0 0); opacity:0; transform:translateY(8px)}
+[data-dm-tl-effect="reveal"] .dm-tl-slide.is-active .dm-tl-image{
+  transition: clip-path .38s cubic-bezier(.99,.01,.5,.94), opacity .25s ease, transform .30s ease;
+  clip-path: inset(0 0 0 0); opacity:1; transform:none;
+}
+
+.dm-tl-nav-item:focus-visible,
+.dm-tl-btn:focus-visible{outline:2px solid currentColor; outline-offset:2px}
+
+#shopify-section-{{ section_id }} .dm-tl-nav{
+  width:100%;
+  min-width:0;
+  grid-template-columns: repeat(var(--dm-tl-nav-count), 1fr);
+  gap:0;                          
+  justify-items:center;         
+  align-items:start;
+  padding-top: calc(var(--dm-tl-dot-size)/2 + 1px); 
+}
+
+#shopify-section-{{ section_id }} .dm-tl-nav-item{
+  text-align:center;
+  min-width:0;
+  max-width:none;
+  padding-right:0;              
+  position:relative;
+}
+
+#shopify-section-{{ section_id }} .dm-tl-nav-item::before{
+  left:50%;
+  transform: translate(-50%, calc(var(--dm-tl-dot-size)*-0.5));
+  border-color: color-mix(in srgb, var(--dm-tl-text) 18%, transparent); 
+  background:#fff;
+}
+
+#shopify-section-{{ section_id }} .dm-tl-nav-item[aria-current="true"]::before{
+  background: var(--dm-tl-text);
+  border-color: var(--dm-tl-text);
+}
+
+#shopify-section-{{ section_id }} .dm-tl-nav-label{
+  display:block;
+  margin-top:5px;                 
+  font-weight:700;
+  opacity:.55;
+}
+#shopify-section-{{ section_id }} .dm-tl-nav-item[aria-current="true"] .dm-tl-nav-label{opacity:1}
+@media (min-width:1000px){
+  #shopify-section-{{ section_id }} .dm-tl-controls{
+    display:flex; align-items:center; gap: clamp(12px, 2vw, 16px);
+  }
+  #shopify-section-{{ section_id }} .dm-tl-nav-wrap{ flex:1 1 auto; }
+  #shopify-section-{{ section_id }} .dm-tl-buttons{ margin-left:auto; }
+}
+
+</style>

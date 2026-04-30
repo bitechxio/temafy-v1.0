@@ -1,0 +1,285 @@
+{%- doc -%}
+  Renders controls for a slider component
+
+  @param {string} [style] - { 'dots' | 'counter' | 'thumbnails' | 'none' } The display style of the controls
+  @param {boolean} [autoplay] - Whether the controls will display an autoplay option
+  @param {number} [item_count] - The total number of slides
+  @param {boolean} [show_arrows] - Whether the controls will display arrows
+  @param {boolean} [arrows_on_media] - Whether the controls will display as floating icons on the media
+  @param {boolean} [controls_on_media] - Whether the controls will display as floating controls on the media
+  @param {media[]} [thumbnails] - Array of media to be displayed as thumbnails, sorted.
+  @param {string} [pagination_position] - { 'left' | 'center' | 'right' } Sets the pagination position, defaults to 'center' if none passed
+  @param {string} [icon_style] - The style of the icon, defaults to 'arrow'
+  @param {string} [shape] - The shape of the control, defaults to 'square'
+  @param {string} [aspect_ratio] - The aspect ratio of thumbnails, if applicable. defaults to 'adapt'
+  @param {string} [class] - Additional classes to apply to the controls
+  @param {boolean} [secondary] - Whether the controls are secondary
+
+  @example
+  {%- render 'slideshow-controls', style: 'dots', item_count: 10 -%}
+{%- enddoc -%}
+
+{%- liquid
+  if aspect_ratio == null
+    assign aspect_ratio = 'adapt'
+  endif
+
+  if pagination_position == null
+    assign pagination_position = 'center'
+  endif
+
+  assign show_arrows_separately = false
+  if style == 'thumbnails' and arrows_on_media == false
+    assign show_arrows_separately = true
+    if controls_on_media == false and pagination_position == 'center'
+      assign show_arrows_separately = false
+    endif
+  elsif controls_on_media == true and arrows_on_media == false
+    assign show_arrows_separately = true
+  endif
+
+  if pagination_position == 'left' or pagination_position == 'right'
+    assign scroll_mode = 'vertical'
+  else
+    assign scroll_mode = 'horizontal'
+  endif
+
+  # === per-view e cálculos ===
+  if thumbs_per_view == null
+    assign thumbs_per_view = 4
+  endif
+
+  assign _thumbs_count = 0
+  if thumbnails
+    assign _thumbs_count = thumbnails.size
+  elsif item_count
+    assign _thumbs_count = item_count
+  endif
+
+  assign remainder = 0
+  if thumbs_per_view > 0 and _thumbs_count > 0
+    assign remainder = _thumbs_count | modulo: thumbs_per_view
+  endif
+  assign remainder_gap_count = remainder | minus: 1
+  if remainder_gap_count < 0
+    assign remainder_gap_count = 0
+  endif
+-%}
+
+
+
+<slideshow-controls
+  {% unless secondary %}ref="slideshowControls"{% endunless %}
+  pagination-position="{{ pagination_position }}"
+  scroll-mode="{{ scroll_mode }}"
+  {% if controls_on_media %}controls-on-media{% endif %}
+  {% if arrows_on_media or icon_style == 'none' %}icons-on-media{% endif %}
+  {% if style == 'thumbnails' %}thumbnails{% endif %}
+  {% if class %}class="{{ class }}"{% endif %}
+  style="--thumbnails-count: {{ _thumbs_count }}; --thumbs-per-view: {{ thumbs_per_view }};"
+  data-per-view="{{ thumbs_per_view }}"
+>
+
+
+  {% if show_arrows_separately == false and show_arrows and pagination_position != 'left' %}
+    <div class="slideshow-controls__arrows">
+      {%- render 'slideshow-arrow', action: 'previous', icon_style: icon_style, icon_shape: shape -%}
+
+      {% if pagination_position == 'right' %}
+        {%- render 'slideshow-arrow', action: 'next', icon_style: icon_style, icon_shape: shape -%}
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if autoplay %}
+    <button
+      type="button"
+      class="slideshow-control button-secondary button-unstyled icon-pause"
+      aria-label="{{ 'accessibility.slideshow_pause' | t }}"
+      on:click="/pause"
+    >
+      {{- 'icon-pause.svg' | inline_asset_content -}}
+    </button>
+    <button
+      type="button"
+      class="slideshow-control button-secondary button-unstyled icon-play"
+      aria-label="{{ 'accessibility.slideshow_play' | t }}"
+      on:click="/play"
+    >
+      {{- 'icon-play.svg' | inline_asset_content -}}
+    </button>
+  {% endif %}
+
+  {% case style %}
+    {% when 'thumbnails' %}
+      <scroll-hint
+        ref="thumbnailsContainer"
+        class="slideshow-controls__thumbnails-container"
+      >
+        <div class="slideshow-controls__thumbnails">
+          {% for media in thumbnails %}
+            <button
+              class="slideshow-control button button-unstyled slideshow-controls__thumbnail"
+              aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+              on:click="/select/{{ forloop.index0 }}"
+              style="--aspect-ratio: {% if aspect_ratio == 'adapt' %}{{ media.preview_image.aspect_ratio | default: 1.0 }}{% else %}{{ aspect_ratio }}{% endif %};"
+              ref="thumbnails[]"
+              {% if forloop.first %}
+                aria-selected="true"
+              {% endif %}
+            >
+              {{ media.preview_image | image_url: width: 144 | image_tag: loading: 'lazy', decoding: 'async', fetchpriority: 'low', alt: media.alt | escape }}
+
+              {% if media.media_type == 'video' or media.media_type == 'external_video' %}
+                <span class="slideshow-controls__thumbnail-badge">
+                  {{ 'icon-play.svg' | inline_asset_content }}
+                </span>
+              {% elsif media.media_type == 'model' %}
+                <span class="slideshow-controls__thumbnail-badge">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    focusable="false"
+                    class="icon icon-3d-model"
+                    fill="none"
+                    viewBox="0 0 18 21"
+                  >
+                    {% render 'icon', icon: '3d-model' %}
+                  </svg>
+                </span>
+              {% endif %}
+            </button>
+          {% endfor %}
+          {% if scroll_mode == 'horizontal' and remainder != 0 %}
+             <div
+              class="slideshow-controls__filler"
+              aria-hidden="true"
+              style="
+                --W: calc((100% - (var(--thumb-gap, 8px) * (var(--thumbs-per-view, 4) - 1))) / var(--thumbs-per-view, 4));
+                flex: 0 0 calc(
+                  (var(--thumbs-per-view, 4) - {{ remainder }}) * var(--W) +
+                  (var(--thumbs-per-view, 4) - {{ remainder }} - 1) * var(--thumb-gap, 8px)
+                );
+              "
+            ></div>
+          {% endif %}
+        </div>
+      </scroll-hint>
+      <script type="module">
+      (() => {
+        const root = document.currentScript.closest('slideshow-controls');
+        if (!root) return;
+
+        const scroller = root.querySelector('.slideshow-controls__thumbnails-container'); // << contêiner é quem rola!
+        const row      = root.querySelector('.slideshow-controls__thumbnails');
+        if (!scroller || !row) return;
+
+        const perView =
+          Number(root.dataset.perView) ||
+          Number(getComputedStyle(root).getPropertyValue('--thumbs-per-view')) || 4;
+
+        const buttons = Array.from(root.querySelectorAll('.slideshow-controls__thumbnail'));
+        const gapCSS  = getComputedStyle(row).gap || getComputedStyle(row).columnGap || '8px';
+        const gap     = parseFloat(gapCSS) || 8;
+
+        const measure = () => {
+          const first = buttons[0];
+          return first ? first.getBoundingClientRect().width : 0;
+        };
+        let itemW = measure();
+        const step = () => itemW + gap;
+
+        const maxScroll = () => Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+
+        const clamp = () => {
+          const max = maxScroll();
+          if (scroller.scrollLeft < 0) scroller.scrollLeft = 0;
+          else if (scroller.scrollLeft > max) scroller.scrollLeft = max;
+        };
+
+        const startIndex  = () => Math.floor((scroller.scrollLeft + 0.5) / step());
+        const lastVisible = () => startIndex() + perView - 1;
+
+        const scrollToStart = (start) => {
+          const x = start * step();
+          scroller.scrollTo({ left: x, behavior: 'smooth' });
+        };
+
+        // Auto-avanço/retrocesso de 1 card quando clica no último/primeiro visível
+        buttons.forEach((btn, idx) => {
+          btn.addEventListener('click', () => {
+            queueMicrotask(() => {
+              itemW = measure();
+              const s = startIndex();
+              const l = lastVisible();
+
+              if (idx >= l && idx < buttons.length - 1) {
+                scrollToStart(s + 1);
+              } else if (idx <= s && idx > 0) {
+                scrollToStart(s - 1);
+              }
+            });
+          });
+        });
+
+        // Trava passar do limite (sem “branco”)
+        let raf;
+        scroller.addEventListener('scroll', () => {
+          cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(clamp);
+        }, { passive: true });
+
+        // Garante início no 0 (evita "corte" do 1º thumb em alguns navegadores)
+        queueMicrotask(() => { scroller.scrollLeft = 0; clamp(); });
+
+        // Resize/orientação
+        addEventListener('resize', () => {
+          itemW = measure();
+          clamp();
+        });
+      })();
+      </script>
+
+  
+    {% when 'counter' %}
+      <div class="slideshow-controls__counter">
+        <span ref="current">1</span><span class="slash">/</span>{{ item_count -}}
+      </div>
+    {% when 'dots' %}
+      <ol class="slideshow-controls__{{ style }}">
+        {% for i in (1..item_count) %}
+          <li>
+            <button
+              class="slideshow-control button button-unstyled"
+              style="animation-timeline: --slide-{{ forloop.index }}"
+              aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
+              on:click="/select/{{ forloop.index0 }}"
+              ref="dots[]"
+              {% if forloop.first %}
+                aria-selected="true"
+              {% endif %}
+            >
+              {{ forloop.index }}
+            </button>
+          </li>
+        {% endfor %}
+      </ol>
+  {% endcase %}
+
+  {% if show_arrows_separately == false and show_arrows and pagination_position != 'right' %}
+    <div class="slideshow-controls__arrows">
+      {% if pagination_position == 'left' %}
+        {%- render 'slideshow-arrow', action: 'previous', icon_style: icon_style, icon_shape: shape -%}
+      {% endif %}
+
+      {%- render 'slideshow-arrow', action: 'next', icon_style: icon_style, icon_shape: shape -%}
+    </div>
+  {% endif %}
+</slideshow-controls>
+
+{% if show_arrows_separately and show_arrows %}
+  <div class="slideshow-controls__arrows">
+    {%- render 'slideshow-arrow', action: 'previous', icon_style: icon_style, icon_shape: shape -%}
+    {%- render 'slideshow-arrow', action: 'next', icon_style: icon_style, icon_shape: shape -%}
+  </div>
+{% endif %}

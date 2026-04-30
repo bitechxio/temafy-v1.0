@@ -1,0 +1,128 @@
+{%- if section.blocks.size > 0 -%}
+{%- liquid
+  assign block_count = section.blocks.size | default: 1
+  assign has_bg = false
+  if section.settings.background != blank or section.settings.background_gradient != blank
+    assign has_bg = true
+  endif
+-%}
+<style>
+#shopify-section-{{ section.id }}{
+  --tema-gap: {{ section.settings.block_gap | default: 24 }}px;
+  --tema-stroke: {{ section.settings.outline_stroke | default: 1 }}px;
+  --tema-font-size: calc(min(20vw, 65px) * {{ section.settings.refresh_text_size_ratio | default: 1 }});
+  --divider-color: {{ section.settings.divider_color | default: '#A3A3A3' }};
+  --divider-thickness: {{ section.settings.divider_thickness | default: 1 }}px;
+}
+@media (min-width:700px){
+  #shopify-section-{{ section.id }}{
+    --tema-font-size: calc(min(15vw, 22rem) / {{ block_count }} * {{ section.settings.refresh_text_size_ratio | default: 1 }});
+  }
+}
+</style>
+
+<div
+  data-tema-section
+  data-section-type="impact-text"
+  data-section-id="{{ section.id }}"
+  class="tema-section{% if section.settings.full_width %} tema-section--full{% else %} tema-section--page{% endif %}"
+  style="
+    padding-top: {{ section.settings.padding_top | default: 40 }}px;
+    padding-bottom: {{ section.settings.padding_bottom | default: 40 }}px;
+    {% if has_bg and section.settings.background_gradient != blank %}background: {{ section.settings.background_gradient }};{% endif %}
+    {% if has_bg and section.settings.background_gradient == blank %}background: {{ section.settings.background }};{% endif %}
+    --tema-text-color: {{ section.settings.text_color | default: '#000000' }};
+    --tema-heading-color: {{ section.settings.heading_text_color | default: '#000000' }};
+    {% if section.settings.heading_gradient != blank %}--tema-heading-gradient: {{ section.settings.heading_gradient }};{% endif %}
+    --btn-bg: {{ section.settings.button_background | default: '#000000' }};
+    --btn-fg: {{ section.settings.button_text_color | default: '#ffffff' }};
+  "
+>
+
+  <div class="tema-inner tema-inner--{{ section.settings.text_alignment }} {% if section.settings.stack_mobile %}tema-inner--stack{% else %}tema-inner--no-stack{% endif %}">
+    {%- for block in section.blocks -%}
+      <div class="tema-item" {{ block.shopify_attributes }}{% if block.settings.animate_refresh_text %} data-countup="true" data-duration="{{ block.settings.animate_refresh_text_duration | default: 2 }}"{% endif %}>
+        {%- if block.settings.title != blank -%}
+          <h2 class="tema-title tema-title--{{ section.settings.refresh_text_style }}">
+            <span class="tema-title__inner{% if section.settings.heading_gradient != blank and section.settings.refresh_text_style == 'fill' %} tema-title__inner--gradient{% endif %}">{{ block.settings.title }}</span>
+          </h2>
+        {%- endif -%}
+        {%- if block.settings.subheading != blank or block.settings.content != blank or block.settings.button_text != blank -%}
+          <div class="tema-content">
+            <div class="tema-prose">
+              {%- if block.settings.subheading != blank -%}
+                <h3 class="tema-sub">{{ block.settings.subheading | escape }}</h3>
+              {%- endif -%}
+              {{ block.settings.content }}
+              {%- if block.settings.button_text != blank -%}
+                <a href="{{ block.settings.button_url }}" class="tema-btn">{{ block.settings.button_text }}</a>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+      {%- unless forloop.last or section.settings.text_divider == 'none' -%}
+        {%- case section.settings.text_divider -%}
+          {%- when 'square' -%}<span class="tema-divider tema-divider--square"></span>
+          {%- when 'circle' -%}<span class="tema-divider tema-divider--circle"></span>
+          {%- when 'diamond' -%}<span class="tema-divider tema-divider--diamond"></span>
+          {%- when 'line' -%}<span class="tema-divider tema-divider--line"></span>
+        {%- endcase -%}
+      {%- endunless -%}
+    {%- endfor -%}
+  </div>
+</div>
+
+
+
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Texto de Impacto",
+  "max_blocks": 3,
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Texto de Impacto", "default": "100%" },
+        { "type": "text", "id": "subheading", "label": "Subtítulo", "default": "Destaque um benefício do seu produto" },
+        { "type": "richtext", "id": "content", "label": "Conteúdo" },
+        { "type": "text", "id": "button_text", "label": "Texto do botão" },
+        { "type": "url", "id": "button_url", "label": "Link do botão" },
+        { "type": "header", "content": "Animação de número" },
+        { "type": "checkbox", "id": "animate_refresh_text", "label": "Mostrar animação de contagem crescente", "default": false },
+        { "type": "range", "id": "animate_refresh_text_duration", "label": "Duração da contagem crescente", "min": 0.5, "max": 5, "step": 0.1, "unit": "s", "default": 2 }
+      ]
+    }
+  ],
+  "settings": [
+    { "type": "checkbox", "id": "full_width", "label": "Largura total", "default": false },
+    { "type": "checkbox", "id": "stack_mobile", "label": "Empilhar no celular", "default": true },
+    { "type": "select", "id": "text_alignment", "label": "Alinhamento do texto", "options": [ { "value": "start", "label": "Esquerda" }, { "value": "center", "label": "Centro" }, { "value": "end", "label": "Direita" } ], "default": "center" },
+    { "type": "select", "id": "refresh_text_style", "label": "Estilo do texto", "options": [ { "value": "outline", "label": "Contorno" }, { "value": "fill", "label": "Preenchido" } ], "default": "fill" },
+    { "type": "select", "id": "text_divider", "label": "Divisor entre itens", "options": [ { "value": "none", "label": "Nenhum" }, { "value": "square", "label": "Quadrado" }, { "value": "circle", "label": "Círculo" }, { "value": "diamond", "label": "Diamante" }, { "value": "line", "label": "Linha" } ], "default": "none" },
+    { "type": "range", "id": "refresh_text_size_ratio", "label": "Proporção do tamanho do texto", "min": 0.5, "max": 1.5, "step": 0.1, "default": 1 },
+    { "type": "range", "id": "outline_stroke", "label": "Espessura do contorno", "min": 0.5, "max": 4, "step": 0.5, "unit": "px", "default": 1 },
+    { "type": "range", "id": "block_gap", "label": "Espaçamento entre itens", "min": 8, "max": 80, "step": 2, "unit": "px", "default": 32 },
+    { "type": "range", "id": "padding_top", "label": "Espaçamento superior", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
+    { "type": "range", "id": "padding_bottom", "label": "Espaçamento inferior", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 40 },
+    { "type": "header", "content": "Divisores" },
+    { "type": "color", "id": "divider_color", "label": "Cor da divisória", "default": "#A3A3A3" },
+    { "type": "range", "id": "divider_thickness", "label": "Espessura da linha", "min": 1, "max": 6, "step": 1, "unit": "px", "default": 1 },
+    { "type": "header", "content": "Cores" },
+    { "type": "color", "id": "background", "label": "Fundo" },
+    { "type": "color_background", "id": "background_gradient", "label": "Gradiente de fundo" },
+    { "type": "color", "id": "heading_text_color", "label": "Texto de Impacto" },
+    { "type": "color_background", "id": "heading_gradient", "label": "Gradiente do texto" },
+    { "type": "color", "id": "text_color", "label": "Texto complementar" },
+    { "type": "color", "id": "button_background", "label": "Fundo do botão" },
+    { "type": "color", "id": "button_text_color", "label": "Texto do botão" }
+  ],
+  "presets": [
+    { "name": "Texto de Impacto", "category": "Tudo", "blocks": [ { "type": "item" } ] }
+  ]
+}
+{% endschema %}

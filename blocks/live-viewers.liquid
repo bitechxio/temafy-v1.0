@@ -1,0 +1,124 @@
+{%- liquid
+  assign bs = block.settings
+
+  # justificar quando ocupar 100% da largura
+  assign justify = 'flex-start'
+  if bs.alignment == 'center'
+    assign justify = 'center'
+  elsif bs.alignment == 'right'
+    assign justify = 'flex-end'
+  endif
+-%}
+
+<div
+  id="lv-{{ block.id }}"
+  class="live-viewers text-block {{ bs.type_preset | default: 'paragraph' }} spacing-style"
+  data-min="{{ bs.min_count }}"
+  data-max="{{ bs.max_count }}"
+  data-interval="{{ bs.update_interval | times: 1000 }}"
+  style="
+    {% render 'typography-style', settings: bs %}
+    {% render 'spacing-style',   settings: bs %}
+    --lv-color: {{ bs.dot_color }};
+    {% if bs.width == '100%' %}justify-content: {{ justify }}; width:100%;{% endif %}
+    display:flex; flex-direction: row; align-items: center; gap: 8px;
+  "
+  {{ block.shopify_attributes }}
+>
+  <span class="live-viewers__pulse" aria-hidden="true">
+    <span class="live-viewers__ring"></span>
+    <span class="live-viewers__dot"></span>
+  </span>
+
+  <span class="live-viewers__text">
+    <strong><span class="live-viewers__count">33</span> pessoas</strong> vendo este produto
+  </span>
+
+  <span class="visually-hidden" role="status" aria-live="polite">
+    <span class="live-viewers__count-sr">33</span> pessoas vendo este produto
+  </span>
+</div>
+
+<style>
+  #lv-{{ block.id }} .live-viewers__pulse{position:relative; width:12px; height:12px; flex:0 0 12px; isolation:isolate;}
+  #lv-{{ block.id }} .live-viewers__dot,
+  #lv-{{ block.id }} .live-viewers__ring{position:absolute; inset:0; border-radius:100px; background:var(--lv-color,#64a665); box-shadow: 0px 0px 5px 0 var(--lv-color,#64a665);}
+  #lv-{{ block.id }} .live-viewers__ring{opacity:.35; animation:lv-pulse-{{ block.id }} 1.8s ease-out infinite; will-change:transform,opacity}
+
+  @keyframes lv-pulse-{{ block.id }}{
+    0%   { transform:scale(1);   opacity:.4 }
+    90%  { transform:scale(2.4); opacity:0   }
+    100% { transform:scale(2.4); opacity:0   }
+  }
+
+  .visually-hidden{position:absolute!important;clip:rect(1px,1px,1px,1px);padding:0;border:0;height:1px;width:1px;overflow:hidden}
+
+  .live-viewers__text { line-height: 1; }
+</style>
+
+<script>
+  (function(){
+    var root = document.getElementById('lv-{{ block.id }}');
+    if(!root) return;
+
+    var countEl   = root.querySelector('.live-viewers__count');
+    var countSrEl = root.querySelector('.live-viewers__count-sr');
+
+    var min = parseInt(root.dataset.min, 10) || 30;
+    var max = parseInt(root.dataset.max, 10) || 39;
+    if (min > max){ var t=min; min=max; max=t; }
+
+    var interval = parseInt(root.dataset.interval, 10) || 5000;
+    var timer;
+
+    function rand(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+    function render(n){ countEl.textContent = n; if(countSrEl) countSrEl.textContent = n; }
+    function tick(){ render(rand(min,max)); }
+
+    function start(){ tick(); timer = setInterval(tick, interval); }
+    function stop(){ if(timer) clearInterval(timer); }
+
+    start();
+
+    if (window.Shopify && Shopify.designMode){
+      document.addEventListener('shopify:section:load',  function(e){ if(e.detail.sectionId === '{{ section.id }}'){ stop(); start(); }});
+      document.addEventListener('shopify:section:unload',function(e){ if(e.detail.sectionId === '{{ section.id }}'){ stop(); }});
+      document.addEventListener('shopify:block:select',  function(e){ if(e.detail.sectionId === '{{ section.id }}'){ stop(); start(); }});
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Pessoas vendo",
+  "tag": null,
+  "settings": [
+    { "type": "paragraph", "content": "Mostra um contador dinâmico de pessoas vendo o produto, com pulsação." },
+
+    { "type": "range", "id": "min_count", "label": "Mínimo de pessoas", "min": 0, "max": 100, "step": 1, "default": 30 },
+    { "type": "range", "id": "max_count", "label": "Máximo de pessoas", "min": 0, "max": 100, "step": 1, "default": 39 },
+    { "type": "range", "id": "update_interval", "label": "Intervalo de atualização (s)", "min": 2, "max": 20, "step": 1, "default": 5 },
+
+    { "type": "color", "id": "dot_color", "label": "Cor da bolinha", "default": "#FF2EA5" },
+
+    { "type": "header", "content": "Tipografia" },
+    { "type": "select", "id": "type_preset", "label": "Predefinição", "options": [
+      { "value": "paragraph", "label": "Parágrafo" },
+      { "value": "h4", "label": "Título 4" },
+      { "value": "h5", "label": "Título 5" },
+      { "value": "h6", "label": "Título 6" },
+      { "value": "rte", "label": "Padrão" }
+    ], "default": "paragraph" },
+
+    { "type": "select", "id": "width", "label": "Largura", "options": [
+      { "value": "fit-content", "label": "Conteúdo" },
+      { "value": "100%", "label": "Preencher" }
+    ], "default": "100%" },
+
+    { "type": "text_alignment", "id": "alignment", "label": "Alinhamento", "default": "left", "visible_if": "{{ block.settings.width != 'fit-content' }}" },
+  ],
+  "presets": [
+    { "name": "Pessoas vendo", "category": "t:categories.product" }
+  ]
+}
+{% endschema %}

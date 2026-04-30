@@ -1,0 +1,281 @@
+<section
+  id="nl-{{ section.id }}"
+  class="nl {% if section.settings.full_width %}nl--full{% else %}nl--contained{% endif %}"
+  aria-label="{{ section.settings.title | default: 'Newsletter' | escape }}"
+  style="
+    {% if section.settings.background_gradient != blank %}
+      background: {{ section.settings.background_gradient }};
+    {% elsif section.settings.background != blank and section.settings.background != 'rgba(0,0,0,0)' %}
+      background: {{ section.settings.background }};
+    {% endif %}
+    {% if section.settings.text_color != blank and section.settings.text_color != 'rgba(0,0,0,0)' %}--nl-text: {{ section.settings.text_color }};{% endif %}
+    {% if section.settings.radius %}--nl-radius: {{ section.settings.radius }}px;{% endif %}
+    {% if section.settings.box_background != blank and section.settings.box_background != 'rgba(0,0,0,0)' %}--nl-box-bg: {{ section.settings.box_background }};{% endif %}
+    {% if section.settings.box_text_color != blank and section.settings.box_text_color != 'rgba(0,0,0,0)' %}--nl-box-text: {{ section.settings.box_text_color }};{% endif %}
+    {% if section.settings.box_border_color != blank and section.settings.box_border_color != 'rgba(0,0,0,0)' %}--nl-box-border: {{ section.settings.box_border_color }};{% endif %}
+    {% if section.settings.icon_color != blank and section.settings.icon_color != 'rgba(0,0,0,0)' %}--nl-icon: {{ section.settings.icon_color }};{% endif %}
+    {% if section.settings.input_background != blank and section.settings.input_background != 'rgba(0,0,0,0)' %}--nl-input-bg: {{ section.settings.input_background }};{% endif %}
+    {% if section.settings.input_text_color != blank and section.settings.input_text_color != 'rgba(0,0,0,0)' %}--nl-input-fg: {{ section.settings.input_text_color }};{% endif %}
+    {% if section.settings.input_border_color != blank and section.settings.input_border_color != 'rgba(0,0,0,0)' %}--nl-input-border: {{ section.settings.input_border_color }};{% endif %}
+    {% if section.settings.input_placeholder_color != blank and section.settings.input_placeholder_color != 'rgba(0,0,0,0)' %}--nl-input-placeholder: {{ section.settings.input_placeholder_color }};{% endif %}
+    {% if section.settings.button_background != blank and section.settings.button_background != 'rgba(0,0,0,0)' %}--nl-btn-bg: {{ section.settings.button_background }};{% endif %}
+    {% if section.settings.button_text_color != blank and section.settings.button_text_color != 'rgba(0,0,0,0)' %}--nl-btn-fg: {{ section.settings.button_text_color }};{% endif %}
+  "
+>
+  {% if section.settings.image != blank %}
+    {% assign has_image = true %}
+  {% else %}
+    {% assign has_image = false %}
+  {% endif %}
+
+  <div class="nl__inner {% if has_image %}nl__inner--with-image{% else %}nl__inner--no-image{% endif %}">
+    {% if has_image %}
+      <div class="nl__media">
+        {% liquid
+          assign img_w = section.settings.image.width | default: 3200
+          assign img_alt = section.settings.image.alt | default: section.settings.title
+        %}
+        <img
+          class="nl__image"
+          src="{{ section.settings.image | image_url: width: img_w }}"
+          alt="{{ img_alt | escape }}"
+          loading="lazy"
+          sizes="(max-width: 999px) 100vw, min(50vw, 1200px)"
+        >
+      </div>
+    {% endif %}
+
+    <div class="nl__box">
+      <div class="nl__content {% unless has_image %}nl__content--center{% endunless %}">
+        {% if section.settings.show_icon %}
+          <span class="nl__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="32" height="32" class="nl__icon-svg">
+              <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M16 12a4 4 0 1 1-8 0v-1.2a2 2 0 1 1 4 0V13c0 1 .8 1.6 1.6 1.6S16 13.6 16 12Z"></path>
+              </g>
+            </svg>
+          </span>
+        {% endif %}
+
+        {% if section.settings.title != blank or section.settings.content != blank %}
+          <div class="nl__prose">
+            {% if section.settings.title != blank %}
+              <h2 class="nl__title h2">{{ section.settings.title }}</h2>
+            {% endif %}
+            {{ section.settings.content }}
+          </div>
+        {% endif %}
+
+        {% assign form_id = 'nl-form-' | append: section.id %}
+        {% form 'customer', id: form_id, class: 'nl__form' %}
+          {% if form.posted_successfully? %}
+            <p class="nl__banner nl__banner--success" role="status">
+              Você se inscreveu com sucesso em nossa newsletter!
+            </p>
+          {% else %}
+            {% if form.errors %}
+              {% capture err %}{{ form.errors.translated_fields['email'] }} {{ form.errors.messages['email'] }}{% endcapture %}
+              <p class="nl__banner nl__banner--error" role="alert">{{ err | escape }}</p>
+            {% endif %}
+
+            <input type="hidden" name="contact[tags]" value="newsletter">
+
+            <div class="nl__fieldset">
+              <div class="nl__input-wrap">
+                <label class="nl__label" for="{{ form_id }}-email"></label>
+                <input
+                  id="{{ form_id }}-email"
+                  class="nl__input"
+                  type="email"
+                  name="contact[email]"
+                  required
+                  autocomplete="email"
+                  enterkeyhint="send"
+                  placeholder="Informe seu email"
+                >
+              </div>
+
+              <button class="nl__button" type="submit">
+                <span class="nl__button-inner">{{ section.settings.button_text | default: 'Inscrever-se' }}</span>
+              </button>
+            </div>
+          {% endif %}
+
+          {% if section.settings.subtext != blank %}
+            <p class="nl__subtext">{{ section.settings.subtext | escape }}</p>
+          {% endif %}
+        {% endform %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#nl-{{ section.id }}{
+  --nl-text: var(--color-foreground, #111);
+  --nl-pt: clamp(24px, 4vw, 48px);
+  --nl-pb: clamp(24px, 4vw, 48px);
+  --nl-gap: clamp(16px, 3vw, 24px);
+  --nl-radius: 14px;
+  --nl-btn-bg: var(--color-accent, #111);
+  --nl-btn-fg: #fff;
+  color: var(--nl-text);
+  padding-top: var(--nl-pt);
+  padding-bottom: var(--nl-pb);
+}
+#nl-{{ section.id }} .nl__inner{
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: clamp(16px, 4vw, 28px);
+}
+#nl-{{ section.id }}.nl--full .nl__inner{max-width: 100%}
+#nl-{{ section.id }} .nl__inner--with-image{
+  display: grid;
+  gap: clamp(20px, 4vw, 40px);
+}
+@media (min-width: 1000px){
+  #nl-{{ section.id }} .nl__inner--with-image{
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+}
+
+#nl-{{ section.id }} .nl__media{
+  overflow: hidden;
+  border-radius: var(--nl-radius);
+}
+#nl-{{ section.id }} .nl__image{
+  width: 100%; height: 100%;
+  object-fit: cover; display: block;
+}
+
+#nl-{{ section.id }} .nl__box{
+  border-radius: var(--nl-radius);
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--nl-box-bg, color-mix(in srgb, currentColor 6%, transparent));
+  color: var(--nl-box-text, var(--nl-text));
+  border: 1px solid var(--nl-box-border, transparent);
+}
+#nl-{{ section.id }} .nl__content{display:grid; gap: var(--nl-gap)}
+#nl-{{ section.id }} .nl__content--center{text-align:center; justify-items:center}
+
+#nl-{{ section.id }} .nl__icon{display:inline-flex; color: var(--nl-icon, currentColor)}
+#nl-{{ section.id }} .nl__icon-svg{width: 32px; height: 32px}
+
+#nl-{{ section.id }} .nl__prose{display:grid; gap: .5em}
+#nl-{{ section.id }} .nl__title{margin:0}
+
+#nl-{{ section.id }} .nl__form{display:grid; gap: var(--nl-gap)}
+#nl-{{ section.id }} .nl__banner{
+  margin: 0; padding: .75rem 1rem; border-radius: calc(var(--nl-radius) - 4px); font-size: .95rem;
+}
+#nl-{{ section.id }} .nl__banner--success{
+  color:#0a5; background: color-mix(in srgb, #0a5 12%, white);
+  border: 1px solid color-mix(in srgb, #0a5 28%, white);
+}
+#nl-{{ section.id }} .nl__banner--error{
+  color:#b00; background: color-mix(in srgb, #b00 10%, white);
+  border: 1px solid color-mix(in srgb, #b00 25%, white);
+}
+
+#nl-{{ section.id }} .nl__fieldset{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 520px){
+  #nl-{{ section.id }} .nl__fieldset{
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+}
+#nl-{{ section.id }} .nl__input-wrap{display:grid; gap:6px}
+#nl-{{ section.id }} .nl__label{font-size:.9rem; opacity:.8}
+#nl-{{ section.id }} .nl__input{
+  appearance: none; width:100%;
+  border:1px solid var(--nl-input-border, color-mix(in srgb, currentColor 18%, transparent));
+  background: var(--nl-input-bg, #fff);
+  color: var(--nl-input-fg, #111);
+  border-radius: calc(var(--nl-radius) - 2px);
+  padding:.9rem 1rem;
+  font: inherit; line-height:1.2;
+}
+#nl-{{ section.id }} .nl__input::placeholder{
+  color: var(--nl-input-placeholder, color-mix(in srgb, currentColor 40%, transparent));
+}
+#nl-{{ section.id }} .nl__input:focus{
+  outline:2px solid color-mix(in srgb, currentColor 22%, transparent);
+  outline-offset:2px;
+}
+
+#nl-{{ section.id }} .nl__button{
+  --_bg: var(--nl-btn-bg);
+  --_fg: var(--nl-btn-fg);
+  border: 1px solid color-mix(in srgb, var(--_bg) 40%, #0000);
+  background: var(--_bg);
+  color: var(--_fg);
+  padding: .95rem 1.25rem;
+  border-radius: calc(var(--nl-radius) - 2px);
+  font: inherit; font-weight: 700;
+  cursor: pointer;
+  transition: transform .06s ease, filter .2s ease;
+}
+#nl-{{ section.id }} .nl__button:hover{filter: brightness(1.02)}
+#nl-{{ section.id }} .nl__button:active{transform: translateY(1px)}
+#nl-{{ section.id }} .nl__button-inner{display:inline-flex; gap:.5rem; align-items:center}
+
+#nl-{{ section.id }} .nl__subtext{
+  margin:0; font-size:.8rem; opacity:.75;
+}
+</style>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "class": "nl-section",
+  "disabled_on": { "templates": ["password"], "groups": ["header", "custom.overlay"] },
+  "settings": [
+    { "type": "checkbox", "id": "full_width", "label": "Largura total", "default": false },
+
+    { "type": "image_picker", "id": "image", "label": "Imagem", "info": "1500 x 1000px .jpg recomendado" },
+
+    { "type": "checkbox", "id": "show_icon", "label": "Mostrar ícone", "default": true },
+
+    { "type": "text", "id": "title", "label": "Título", "default": "Newsletter" },
+    { "type": "richtext", "id": "content", "label": "Conteúdo", "default": "<p>Escreva algo sobre o que seus clientes receberão ao se inscreverem em sua newsletter.</p>" },
+    { "type": "text", "id": "button_text", "label": "Botão", "default": "Inscrever-se" },
+    { "type": "text", "id": "subtext", "label": "Subtexto" },
+
+    { "type": "header", "content": "Estilo do bloco" },
+    { "type": "range", "id": "radius", "label": "Arredondamento (px)", "min": 0, "max": 48, "step": 1, "default": 14 },
+
+    { "type": "header", "content": "Cores da seção" },
+    { "type": "color", "id": "background", "label": "Fundo" },
+    { "type": "color_background", "id": "background_gradient", "label": "Gradiente de fundo" },
+    { "type": "color", "id": "text_color", "label": "Texto" },
+
+    { "type": "header", "content": "Cores do card (caixa)" },
+    { "type": "color", "id": "box_background", "label": "Fundo da caixa" },
+    { "type": "color", "id": "box_text_color", "label": "Texto da caixa" },
+    { "type": "color", "id": "box_border_color", "label": "Borda da caixa" },
+
+    { "type": "header", "content": "Ícone" },
+    { "type": "color", "id": "icon_color", "label": "Cor do ícone" },
+
+    { "type": "header", "content": "Campos" },
+    { "type": "color", "id": "input_background", "label": "Fundo do campo" },
+    { "type": "color", "id": "input_text_color", "label": "Texto do campo" },
+    { "type": "color", "id": "input_border_color", "label": "Borda do campo" },
+    { "type": "color", "id": "input_placeholder_color", "label": "Placeholder do campo" },
+
+    { "type": "header", "content": "Botão" },
+    { "type": "color", "id": "button_background", "label": "Fundo do botão" },
+    { "type": "color", "id": "button_text_color", "label": "Cor do texto do botão" }
+  ],
+  "presets": [
+    { "name": "Newsletter", "category": "Tudo" }
+  ]
+}
+{% endschema %}

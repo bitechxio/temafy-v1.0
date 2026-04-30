@@ -1,0 +1,191 @@
+{%- liquid
+  assign bs = block.settings
+  assign product_resource = closest.product
+
+  assign show_block = true
+  if bs.show_only_on_tag and product_resource
+    assign show_block = false
+    for t in product_resource.tags
+      if t == bs.required_tag
+        assign show_block = true
+        break
+      endif
+    endfor
+  endif
+-%}
+
+<style>
+  #scarcity-{{ block.id }}.scarcity-block {
+    display: grid;
+    gap: 8px;               
+    padding: 20px;       
+    border-radius: var(--rounded-layout);
+  }
+  #scarcity-{{ block.id }} .scarcity__infos {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;               
+    font-size: 14px;        
+    line-height: 1.3;
+  }
+  @media screen and (max-width: 999px) {
+    #scarcity-{{ block.id }} .scarcity__infos { font-size: 12px; }
+  }
+  #scarcity-{{ block.id }} .scarcity__small {
+    padding: 2px 6px;        
+    border-radius: calc(var(--rounded-layout) - 2px);
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  #scarcity-{{ block.id }} .scarcity__bar {
+    border: none;
+    border-radius: var(--rounded-full);
+    width: 100%;
+    position: relative;
+    display: block;
+    overflow: hidden;
+  }
+  #scarcity-{{ block.id }} .scarcity__bar-progress {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--rounded-full);
+    transition: width 0.5s ease-out;
+  }
+  #scarcity-{{ block.id }} .scarcity__bar-progress.low-threshold { background: rgb({{ bs.low_stock_color.rgb }} ) !important; }
+</style>
+
+{% if show_block %}
+<div
+  id="scarcity-{{ block.id }}"
+  class="scarcity-block"
+  style="
+    border-radius: var(--rounded-layout);
+    background: rgb({{ bs.container_bg_color.rgb }});
+    border: 2px dashed rgb({{ bs.border_color.rgb }});
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="scarcity__infos">
+    <div class="scarcity__icon" aria-hidden="true" style="color: rgb({{ bs.icon_color.rgb }});">{%- render 'icon' with 'picto-timer' -%}</div>
+    <p class="scarcity__text" style="margin:0;">
+      {{ bs.prefix_text }} <b class="scarcity__count">0</b> {{ bs.suffix_text }}
+    </p>
+    <small class="scarcity__small" style="background-color: rgb({{ bs.badge_bg_color.rgb }});">{{ bs.badge_text }}</small>
+  </div>
+
+  <div
+    class="scarcity__bar"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-live="polite"
+    style="
+      background: rgb({{ bs.track_color.rgb }});
+      height: {{ bs.alt_progress }}px;
+    "
+  >
+    <div
+      class="scarcity__bar-progress"
+      style="background: rgb({{ bs.fill_color.rgb }});"
+    ></div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.getElementById('scarcity-{{ block.id }}');
+    if (!root) return;
+
+    const countEl = root.querySelector('.scarcity__count');
+    const barEl   = root.querySelector('.scarcity__bar-progress');
+
+    // Configurações do schema
+    const TOTAL_ITEMS     = {{ bs.total_items | default: 50 | abs }};
+    const MIN_LEFT        = {{ bs.min_items_left | default: 19 | abs }};
+    const MAX_LEFT        = {{ bs.max_items_left | default: 45 | abs }};
+    const MIN_REMAINING   = {{ bs.min_of_remaining | default: 1 | abs }};
+    const FIRST_DELAY_MS  = {{ bs.first_decrease_delay_seconds | default: 10 | abs }} * 1000;
+    const INTERVAL_MS     = {{ bs.decrease_every_minutes | default: 4 | abs }} * 1000;
+    const LOW_THRESHOLD   = {{ bs.low_stock_threshold | default: 10 | abs }};
+
+    const minLeft = Math.min(MIN_LEFT, MAX_LEFT);
+    const maxLeft = Math.max(MIN_LEFT, MAX_LEFT);
+    const total   = Math.max(TOTAL_ITEMS, 1);
+
+    let remaining = rand(minLeft, maxLeft);
+    let timer;
+
+    function rand(a, b){ return Math.floor(Math.random() * (b - a + 1)) + a; }
+
+    function updateUI(){
+      if (!countEl || !barEl) return;
+      countEl.textContent = String(remaining);
+      const pct = Math.max(0, Math.min(100, (100 * remaining) / total));
+      barEl.style.width = pct + "%";
+      if (remaining <= LOW_THRESHOLD) barEl.classList.add('low-threshold');
+      else barEl.classList.remove('low-threshold');
+    }
+
+    function decrease(){
+      remaining -= 1;
+      if (remaining < MIN_REMAINING) remaining = rand(minLeft, maxLeft);
+      updateUI();
+    }
+
+    function start(){
+      updateUI();
+      setTimeout(() => { decrease(); timer = setInterval(decrease, INTERVAL_MS); }, FIRST_DELAY_MS);
+    }
+    function stop(){ if (timer) clearInterval(timer); }
+
+    start();
+
+    if (window.Shopify && Shopify.designMode){
+      document.addEventListener('shopify:section:load',  e => { if(e.detail.sectionId === '{{ section.id }}'){ stop(); start(); }});
+      document.addEventListener('shopify:block:select',  e => { if(e.detail.sectionId === '{{ section.id }}'){ stop(); start(); }});
+      document.addEventListener('shopify:section:unload',e => { if(e.detail.sectionId === '{{ section.id }}'){ stop(); }});
+    }
+  })();
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Barra de escassez",
+  "settings": [
+    { "type": "paragraph", "content": "Para exibir em produtos individuais, adicione a tag definida abaixo ao produto." },
+    { "type": "checkbox", "id": "show_only_on_tag", "label": "Exibir apenas se o produto tiver a tag", "default": false },
+    { "type": "text", "id": "required_tag", "label": "Tag obrigatória", "default": "escassez" },
+
+    { "type": "header", "content": "Textos" },
+    { "type": "text", "id": "prefix_text", "label": "Texto antes do número", "default": "Restam apenas" },
+    { "type": "text", "id": "suffix_text", "label": "Texto depois do número", "default": "unidades" },
+    { "type": "text", "id": "badge_text", "label": "Texto do selo", "default": "Baixo estoque!" },
+
+    { "type": "header", "content": "Cores" },
+    { "type": "color", "id": "fill_color", "label": "Cor da barra (preenchimento)", "default": "#B90000" },
+    { "type": "color", "id": "track_color", "label": "Cor do trilho da barra", "default": "#C2C2C2" },
+    { "type": "color", "id": "container_bg_color", "label": "Cor de fundo do bloco", "default": "#FCE9E9" },
+    { "type": "color", "id": "border_color", "label": "Cor da borda tracejada", "default": "#F5B5B5" },
+    { "type": "color", "id": "badge_bg_color", "label": "Cor do selo", "default": "#F3C8C8" },
+    { "type": "color", "id": "icon_color", "label": "Cor do ícone", "default": "#B90000" },
+    { "type": "color", "id": "low_stock_color", "label": "Cor quando baixo estoque (<= limiar)", "default": "#E53935" },
+
+    { "type": "header", "content": "Dimensão" },
+    { "type": "range", "id": "alt_progress", "label": "Altura da barra (px)", "min": 6, "max": 16, "step": 1, "unit": "px", "default": 8 },
+
+    { "type": "header", "content": "Lógica de escassez (simulação)" },
+    { "type": "range", "id": "total_items", "label": "Total de itens (100%)", "min": 10, "max": 100, "step": 1, "default": 40 },
+    { "type": "range", "id": "min_items_left", "label": "Mínimo inicial (range)", "min": 0, "max": 90, "step": 1, "default": 1 },
+    { "type": "range", "id": "max_items_left", "label": "Máximo inicial (range)", "min": 1, "max": 100, "step": 1, "default": 45 },
+    { "type": "range", "id": "min_of_remaining", "label": "Valor mínimo antes de resetar", "min": 0, "max": 20, "step": 1, "default": 1 },
+    { "type": "range", "id": "low_stock_threshold", "label": "Limiar para cor de baixo estoque", "min": 1, "max": 30, "step": 1, "default": 10 },
+    { "type": "range", "id": "first_decrease_delay_seconds", "label": "Atraso da 1ª redução (s)", "min": 1, "max": 60, "step": 1, "default": 10 },
+    { "type": "range", "id": "decrease_every_minutes", "label": "Reduz a cada (seg)", "min": 1, "max": 60, "step": 1, "default": 10 }
+  ],
+  "presets": [
+    { "name": "Barra de escassez", "category": "t:categories.product" }
+  ]
+}
+{% endschema %}

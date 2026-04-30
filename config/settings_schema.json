@@ -1,0 +1,1966 @@
+[
+  {
+  "name": "theme_info",
+  "theme_name": "Temafy",
+  "theme_version": "1.0",
+  "theme_author": "Dropmeta",
+  "theme_documentation_url": "https://dropmeta.com.br/",
+  "theme_support_url": "https://dropmeta.com.br/"
+},
+{
+  "name": "Disclaimer",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "O Dropmeta Theme é um produto 100% autoral, desenvolvido pela Dropmeta. Ao utilizar este template, você concorda com nossos [Termos de Uso](https://dropmeta.com.br/pages/termos/)."
+    },
+    {
+      "type": "paragraph",
+      "content": "Este tema é protegido pela Lei nº 9.610/1998 (Lei de Direitos Autorais) e pelo Art. 184 do Código Penal Brasileiro. Qualquer uso, reprodução, modificação ou distribuição sem autorização é considerado pirataria."
+    },
+    {
+      "type": "paragraph",
+      "content": "A pirataria configura crime sujeito a penas de 2 a 4 anos de reclusão e multa, além de possíveis ações civis para indenização por perdas e danos."
+    },
+    {
+      "type": "paragraph",
+      "content": "A Dropmeta adota, deste dia em diante, política de tolerância zero contra a pirataria, e nosso time jurídico atuará ativamente contra qualquer uso indevido do Dropmeta Theme."
+    },
+    {
+      "type": "paragraph",
+      "content": "Nossos temas agora contam com algoritmos de identificação unificada, que permitem rastrear e identificar o uso irregular para responsabilizar criminal e civilmente os infratores."
+    },
+    {
+      "type": "paragraph",
+      "content": "Versão 3.5 - 05 de Fevereiro de 2026."
+    }
+  ]
+},
+  {
+    "name": "t:names.logo_and_favicon",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:content.manage_store_name"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "t:settings.default_logo"
+      },
+      {
+        "type": "image_picker",
+        "id": "logo_inverse",
+        "label": "t:settings.inverse_logo",
+        "info": "t:content.inverse_logo_info"
+      },
+      {
+        "type": "range",
+        "id": "logo_height",
+        "label": "t:settings.desktop_height",
+        "min": 12,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 36,
+        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank }}",
+        "info": "t:info.logo_height"
+      },
+      {
+        "type": "range",
+        "id": "logo_height_mobile",
+        "label": "t:settings.mobile_height",
+        "min": 12,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 28,
+        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank }}",
+        "info": "t:info.logo_height"
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "t:settings.favicon"
+      }
+    ]
+  },
+  {
+    "name": "t:names.colors",
+    "settings": [
+      {
+        "type": "color_scheme_group",
+        "id": "color_schemes",
+        "definition": [
+          {
+            "type": "color",
+            "id": "background",
+            "label": "t:settings.background",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "foreground_heading",
+            "label": "t:settings.headings",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "foreground",
+            "label": "t:settings.text",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary",
+            "label": "t:settings.primary_color",
+            "default": "#000F9F",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary_hover",
+            "label": "t:settings.primary_hover_color",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "border",
+            "label": "t:settings.borders",
+            "default": "#E6E6E6",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "shadow",
+            "label": "t:settings.shadow_color",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "header",
+            "content": "t:names.primary_button"
+          },
+          {
+            "type": "color",
+            "id": "primary_button_background",
+            "label": "t:settings.background",
+            "default": "#000F9F",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary_button_text",
+            "label": "t:settings.text",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary_button_border",
+            "label": "t:settings.borders",
+            "default": "#000F9F",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary_button_hover_background",
+            "label": "t:settings.hover_background",
+            "default": "#000F9F",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary_button_hover_text",
+            "label": "t:settings.hover_text",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "primary_button_hover_border",
+            "label": "t:settings.hover_borders",
+            "default": "#000F9F",
+            "alpha": true
+          },
+          {
+            "type": "header",
+            "content": "t:names.secondary_button"
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_background",
+            "label": "t:settings.background",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_text",
+            "label": "t:settings.text",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_border",
+            "label": "t:settings.borders",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_hover_background",
+            "label": "t:settings.hover_background",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_hover_text",
+            "label": "t:settings.hover_text",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "secondary_button_hover_border",
+            "label": "t:settings.hover_borders",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "header",
+            "content": "t:names.inputs"
+          },
+          {
+            "type": "color",
+            "id": "input_background",
+            "label": "t:settings.background",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "input_text_color",
+            "label": "t:settings.text",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "input_border_color",
+            "label": "t:settings.borders",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "input_hover_background",
+            "label": "t:settings.hover_background",
+            "default": "#F5F5F5",
+            "alpha": true
+          },
+          {
+            "type": "header",
+            "content": "t:names.variants"
+          },
+          {
+            "type": "color",
+            "id": "variant_background_color",
+            "label": "t:settings.background",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "variant_text_color",
+            "label": "t:settings.text",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "variant_border_color",
+            "label": "t:settings.borders",
+            "default": "#E6E6E6",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "variant_hover_background_color",
+            "label": "t:settings.hover_background",
+            "default": "#F5F5F5",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "variant_hover_text_color",
+            "label": "t:settings.hover_text",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "variant_hover_border_color",
+            "label": "t:settings.hover_borders",
+            "default": "#E6E6E6",
+            "alpha": true
+          },
+          {
+            "type": "header",
+            "content": "t:names.selected_variants"
+          },
+          {
+            "type": "color",
+            "id": "selected_variant_background_color",
+            "label": "t:settings.background",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "selected_variant_text_color",
+            "label": "t:settings.text",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "selected_variant_border_color",
+            "label": "t:settings.borders",
+            "default": "#000000",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "selected_variant_hover_background_color",
+            "label": "t:settings.hover_background",
+            "default": "#1A1A1A",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "selected_variant_hover_text_color",
+            "label": "t:settings.hover_text",
+            "default": "#FFFFFF",
+            "alpha": true
+          },
+          {
+            "type": "color",
+            "id": "selected_variant_hover_border_color",
+            "label": "t:settings.hover_borders",
+            "default": "#1A1A1A",
+            "alpha": true
+          }
+        ],
+        "role": {
+          "text": "foreground",
+          "background": "background",
+          "links": "primary",
+          "icons": "foreground",
+          "primary_button": "primary_button_background",
+          "on_primary_button": "primary_button_text",
+          "primary_button_border": "primary_button_border",
+          "secondary_button": "secondary_button_background",
+          "on_secondary_button": "secondary_button_text",
+          "secondary_button_border": "secondary_button_border"
+        }
+      }
+    ]
+  },
+
+  {
+    "name": "Tipografia",
+    "settings": [
+            {
+        "type": "header",
+        "content": "Títulos"
+      },
+      {
+        "type": "font_picker",
+        "id": "heading_font",
+        "label": "Fonte",
+        "info": "Selecionar fontes diferentes pode afetar a velocidade da sua loja online. Saiba mais sobre [fontes do sistema.](https:\/\/help.shopify.com\/pt\/manual\/online-store\/os\/store-speed\/improving-speed#fonts)",
+        "default": "inter_n3"
+      },
+      {
+        "type": "select",
+        "id": "heading_font_size",
+        "label": "Tamanho do título",
+        "options": [
+          {
+            "value": "small",
+            "label": "Pequeno"
+          },
+          {
+            "value": "medium",
+            "label": "Médio"
+          },
+          {
+            "value": "large",
+            "label": "Grande"
+          }
+        ],
+        "default": "medium"
+      },
+      {
+        "type": "select",
+        "id": "heading_text_transform",
+        "label": "Estilo do título",
+        "options": [
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "uppercase",
+            "label": "Maiúsculas"
+          }
+        ],
+        "default": "normal"
+      },
+      {
+        "type": "select",
+        "id": "subheading_text_transform",
+        "label": "Estilo do subtítulo",
+        "options": [
+          {
+            "value": "normal",
+            "label": "Normal"
+          },
+          {
+            "value": "uppercase",
+            "label": "Maiúsculas"
+          }
+        ],
+        "default": "normal"
+      },      
+      {
+        "type": "range",
+        "min": -5,
+        "max": 10,
+        "step": 0.5,
+        "unit": "%",
+        "id": "heading_letter_spacing",
+        "label": "Espaçamento entre letras do título",
+        "default": 0
+      },
+      {
+        "type": "header",
+        "content": "Texto do corpo"
+      },
+      {
+        "type": "font_picker",
+        "id": "text_font",
+        "label": "Fonte",
+        "info": "Selecionar fontes diferentes pode afetar a velocidade da sua loja online. Saiba mais sobre [fontes do sistema.](https:\/\/help.shopify.com\/pt\/manual\/online-store\/os\/store-speed\/improving-speed#fonts)",
+        "default": "inter_n3"
+      },
+      {
+        "type": "range",
+        "id": "text_font_size_mobile",
+        "label": "Tamanho base (mobile)",
+        "min": 11,
+        "max": 20,
+        "unit": "px",
+        "default": 14
+      },
+      {
+        "type": "range",
+        "id": "text_font_size_desktop",
+        "label": "Tamanho base (tablet e desktop)",
+        "min": 11,
+        "max": 20,
+        "unit": "px",
+        "default": 16
+      },
+      {
+        "type": "range",
+        "min": -5,
+        "max": 10,
+        "step": 0.5,
+        "unit": "%",
+        "id": "text_font_letter_spacing",
+        "label": "Espaçamento entre letras do corpo",
+        "default": 0
+      }
+    ]
+  },
+    {
+    "name": "Whatsapp",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Botão",
+        "info": "Tema original [Dropmeta](https://dropmeta.com.br/). Se comprado em sites de terceiros sem licença oficial, estará sujeito a processos judiciais."
+      },
+      {
+        "type": "checkbox",
+        "id": "addzap",
+        "label": "Mostrar WhatsApp",
+        "default": false
+      },
+      {
+        "type": "text",
+        "id": "numberzap",
+        "label": "Link WhatsApp",
+        "info": "Crie seu link na [Umbler Contate Me](https://www.contate.me/) ou na própria plataforma do WhatsApp."
+      },
+      {
+        "type": "select",
+        "id": "zap_icon_type",
+        "label": "Tipo de ícone",
+        "options": [
+          {
+            "value": "original",
+            "label": "Original"
+          },
+          {
+            "value": "img",
+            "label": "Imagem"
+          }
+        ],
+        "default": "original"
+      },
+      {
+        "type": "image_picker",
+        "id": "zap_icon",
+        "label": "Ícone em imagem",
+        "info": "360 x 360px .png recomendado"
+      },
+      {
+        "type": "header",
+        "content": "Chat"
+      },
+      {
+        "type": "image_picker",
+        "id": "chat__perfil",
+        "label": "Imagem de perfil",
+        "info": "360 x 360px .png recomendado.Para remover a logo Dropmeta, basta adicionar uma imagem."
+      },
+      {
+        "type": "text",
+        "id": "chat__name",
+        "label": "Nome do contato",
+        "default": "Dropmeta"
+      },
+      {
+        "type": "color",
+        "id": "chat__color",
+        "label": "Cor",
+        "info": "Botão de envio",
+        "default": "#25D366"
+      },
+      {
+        "type": "text",
+        "id": "chat__msg_1",
+        "label": "Mensagem 1",
+        "default": "Olá, preciso de ajuda"
+      },
+      {
+        "type": "text",
+        "id": "chat__msg_2",
+        "label": "Mensagem 2",
+        "default": "Olá! Seja bem vindo a Dropmeta! como posso ajudar hoje?"
+      },
+      {
+        "type": "text",
+        "id": "chat__msg_3",
+        "label": "Mensagem 3",
+        "default": "..."
+      },
+      {
+        "type": "text",
+        "id": "chat__placeholder",
+        "label": "Texto de fundo",
+        "default": "Digite sua mensagem...",
+        "info": "O texto para digitar a mensagem"
+      },
+      {
+        "type": "header",
+        "content": "Equipe Dropmeta"
+      },
+      {
+        "type": "paragraph",
+        "content": "Código fornecido por [Dropmeta](https://dropmeta.com.br/) Obrigado por nos apoiar!"
+      }
+    ]
+  },
+  {
+    "name": "t:names.page_layout",
+    "settings": [
+      {
+        "type": "select",
+        "id": "page_width",
+        "label": "t:settings.page_width",
+        "options": [
+          {
+            "value": "narrow",
+            "label": "t:options.narrow"
+          },
+          {
+            "value": "normal",
+            "label": "t:options.normal"
+          },
+          {
+            "value": "wide",
+            "label": "t:options.wide"
+          }
+        ],
+        "default": "narrow"
+      },
+      {
+        "type": "select",
+        "id": "rounded_layout",
+        "label": "Arredondamento do layout",
+        "options": [
+          {
+            "value": "0",
+            "label": "Quadrado"
+          },
+          {
+            "value": "10",
+            "label": "Arredondado"
+          },
+          {
+            "value": "20",
+            "label": "Oval"
+          }
+        ],
+        "default": "0"
+      }
+    ]
+  },
+  {
+    "name": "t:names.animations",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "page_transition_enabled",
+        "label": "t:settings.page_transition_enabled",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "transition_to_main_product",
+        "label": "t:settings.transition_to_main_product",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "card_hover_effect",
+        "label": "t:settings.card_hover_effect",
+        "options": [
+          {
+            "value": "none",
+            "label": "t:options.none"
+          },
+          {
+            "value": "lift",
+            "label": "t:options.lift"
+          },
+          {
+            "value": "scale",
+            "label": "t:options.scale"
+          },
+          {
+            "value": "subtle-zoom",
+            "label": "t:options.subtle_zoom"
+          }
+        ],
+        "default": "subtle-zoom",
+        "info": "t:info.hover_effects"
+      }
+    ]
+  },
+  {
+    "name": "t:names.badges",
+    "settings": [
+      {
+        "type": "select",
+        "id": "badge_position",
+        "options": [
+          {
+            "value": "bottom-left",
+            "label": "t:options.bottom_left"
+          },
+          {
+            "value": "top-left",
+            "label": "t:options.top_left"
+          },
+          {
+            "value": "top-right",
+            "label": "t:options.top_right"
+          }
+        ],
+        "default": "top-left",
+        "label": "t:settings.badge_position"
+      },
+      {
+        "type": "range",
+        "id": "badge_corner_radius",
+        "min": 0,
+        "max": 100,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings.badge_corner_radius",
+        "default": 40
+      },
+      {
+        "type": "header",
+        "content": "t:settings.colors"
+      },
+      {
+        "type": "color_scheme",
+        "id": "badge_sale_color_scheme",
+        "label": "t:settings.badge_sale_color_scheme",
+        "default": "scheme-4"
+      },
+      {
+        "type": "color_scheme",
+        "id": "badge_sold_out_color_scheme",
+        "label": "t:settings.badge_sold_out_color_scheme",
+        "default": "scheme-5"
+      },
+      {
+        "type": "header",
+        "content": "t:names.typography"
+      },
+      {
+        "type": "select",
+        "id": "badge_font_family",
+        "label": "t:settings.font",
+        "options": [
+          {
+            "value": "body",
+            "label": "t:options.body"
+          },
+          {
+            "value": "subheading",
+            "label": "t:options.subheading"
+          },
+          {
+            "value": "heading",
+            "label": "t:options.heading"
+          },
+          {
+            "value": "accent",
+            "label": "t:options.accent"
+          }
+        ],
+        "default": "body"
+      },
+      {
+        "type": "select",
+        "id": "badge_text_transform",
+        "label": "t:settings.text_case",
+        "options": [
+          {
+            "value": "none",
+            "label": "t:options.default"
+          },
+          {
+            "value": "uppercase",
+            "label": "t:options.uppercase"
+          }
+        ],
+        "default": "none"
+      }
+    ]
+  },
+  {
+    "name": "Botões",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Geral"
+      },
+      {
+        "type": "select",
+        "id": "rounded_button",
+        "label": "Arredondamento dos botões",
+        "options": [
+          {
+            "value": "0",
+            "label": "Quadrado"
+          },
+          {
+            "value": "8",
+            "label": "Arredondado"
+          },
+          {
+            "value": "100",
+            "label": "Oval"
+          }
+        ],
+        "default": "0"
+      },
+      {
+        "type": "header",
+        "content": "t:options.button_primary"
+      },
+      {
+        "type": "range",
+        "id": "primary_button_border_width",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 0
+      },
+      // {
+      //   "type": "range",
+      //   "id": "button_border_radius_primary",
+      //   "min": 0,
+      //   "max": 100,
+      //   "step": 1,
+      //   "unit": "px",
+      //   "label": "t:settings.border_radius",
+      //   "default": 100
+      // },
+      {
+        "type": "select",
+        "id": "type_font_button_primary",
+        "label": "t:settings.font",
+        "options": [
+          {
+            "value": "body",
+            "label": "t:options.body"
+          },
+          {
+            "value": "accent",
+            "label": "t:options.accent"
+          }
+        ],
+        "default": "body"
+      },
+      {
+        "type": "select",
+        "id": "button_font_weight_primary",
+        "label": "t:settings.button_text_weight",
+        "options": [
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "100",
+            "label": "t:options.thin"
+          },
+          {
+            "value": "300",
+            "label": "t:options.light"
+          },
+          {
+            "value": "400",
+            "label": "t:options.regular"
+          },
+          {
+            "value": "500",
+            "label": "t:options.medium"
+          },
+          {
+            "value": "600",
+            "label": "t:options.semibold"
+          },
+          {
+            "value": "700",
+            "label": "t:options.bold"
+          },
+          {
+            "value": "900",
+            "label": "t:options.black"
+          }
+        ],
+        "default": "default"
+      },
+      {
+        "type": "select",
+        "id": "button_text_case_primary",
+        "label": "t:settings.button_text_case",
+        "options": [
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "uppercase",
+            "label": "t:options.uppercase"
+          }
+        ],
+        "default": "default"
+      },
+      {
+        "type": "header",
+        "content": "t:options.button_secondary"
+      },
+      {
+        "type": "range",
+        "id": "secondary_button_border_width",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1
+      },
+      // {
+      //   "type": "range",
+      //   "id": "button_border_radius_secondary",
+      //   "min": 0,
+      //   "max": 100,
+      //   "step": 1,
+      //   "unit": "px",
+      //   "label": "t:settings.border_radius",
+      //   "default": 100
+      // },
+      {
+        "type": "select",
+        "id": "type_font_button_secondary",
+        "label": "t:settings.font",
+        "options": [
+          {
+            "value": "body",
+            "label": "t:options.body"
+          },
+          {
+            "value": "accent",
+            "label": "t:options.accent"
+          }
+        ],
+        "default": "body"
+      },
+      {
+        "type": "select",
+        "id": "button_font_weight_secondary",
+        "label": "t:settings.button_text_weight",
+        "options": [
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "100",
+            "label": "t:options.thin"
+          },
+          {
+            "value": "300",
+            "label": "t:options.light"
+          },
+          {
+            "value": "400",
+            "label": "t:options.regular"
+          },
+          {
+            "value": "500",
+            "label": "t:options.medium"
+          },
+          {
+            "value": "600",
+            "label": "t:options.semibold"
+          },
+          {
+            "value": "700",
+            "label": "t:options.bold"
+          },
+          {
+            "value": "900",
+            "label": "t:options.black"
+          }
+        ],
+        "default": "default"
+      },
+      {
+        "type": "select",
+        "id": "button_text_case_secondary",
+        "label": "t:settings.button_text_case",
+        "options": [
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "uppercase",
+            "label": "t:options.uppercase"
+          }
+        ],
+        "default": "default"
+      },
+      // {
+      //   "type": "header",
+      //   "content": "t:names.pills"
+      // },
+      // {
+      //   "type": "paragraph",
+      //   "content": "t:info.pills_usage"
+      // },
+      // {
+      //   "type": "range",
+      //   "id": "pills_border_radius",
+      //   "label": "t:settings.border_radius",
+      //   "min": 0,
+      //   "max": 40,
+      //   "step": 1,
+      //   "unit": "px",
+      //   "default": 40
+      // }
+    ]
+  },
+  {
+    "name": "t:names.cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "t:settings.cart_type",
+        "options": [
+          {
+            "value": "page",
+            "label": "t:options.page"
+          },
+          {
+            "value": "drawer",
+            "label": "t:options.drawer"
+          }
+        ],
+        "default": "page"
+      },
+      {
+        "type": "select",
+        "id": "product_title_case",
+        "label": "t:settings.product_title_case",
+        "options": [
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "uppercase",
+            "label": "t:options.uppercase"
+          }
+        ],
+        "default": "default"
+      },
+      {
+        "type": "select",
+        "id": "cart_price_font",
+        "label": "t:settings.font_price",
+        "options": [
+          {
+            "value": "primary",
+            "label": "t:options.body"
+          },
+          {
+            "value": "secondary",
+            "label": "t:options.subheading"
+          },
+          {
+            "value": "tertiary",
+            "label": "t:options.tertiary"
+          }
+        ],
+        "default": "secondary"
+      },
+      {
+        "type": "checkbox",
+        "id": "auto_open_cart_drawer",
+        "label": "t:settings.auto_open_cart_drawer",
+        "default": false,
+        "visible_if": "{{ settings.cart_type == 'drawer' }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cart_note",
+        "label": "t:settings.seller_note",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "show_add_discount_code",
+        "label": "t:settings.add_discount_code",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_shipping_calculated_at_checkout",
+        "label": "\"Frete calculados no checkout\"",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_accelerated_checkout_buttons",
+        "label": "t:settings.checkout_buttons",
+        "info": "t:info.checkout_buttons",
+        "default": true
+      },
+      {
+        "type": "header",
+        "content": "t:content.product_media"
+      },
+      {
+        "type": "select",
+        "id": "cart_thumbnail_border",
+        "label": "t:settings.style",
+        "options": [
+          {
+            "value": "none",
+            "label": "t:options.none"
+          },
+          {
+            "value": "solid",
+            "label": "t:options.solid"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "cart_thumbnail_border_width",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1,
+        "visible_if": "{{ settings.cart_thumbnail_border != 'none' }}"
+      },
+      {
+        "type": "range",
+        "id": "cart_thumbnail_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "t:settings.border_opacity",
+        "default": 50,
+        "visible_if": "{{ settings.cart_thumbnail_border != 'none' }}"
+      },
+      {
+        "type": "range",
+        "id": "cart_thumbnail_border_radius",
+        "label": "t:settings.border_radius",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 0
+      }
+    ]
+  },
+  {
+    "name": "t:names.drawers",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "drawer_color_scheme",
+        "label": "t:settings.color_scheme",
+        "default": "scheme-1"
+      },
+      {
+        "type": "select",
+        "id": "drawer_border",
+        "label": "t:settings.borders",
+        "options": [
+          {
+            "value": "none",
+            "label": "t:options.none"
+          },
+          {
+            "value": "solid",
+            "label": "t:options.solid"
+          }
+        ],
+        "default": "none"
+      },
+      {
+        "type": "range",
+        "id": "drawer_border_width",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1,
+        "visible_if": "{{ settings.drawer_border != 'none' }}"
+      },
+      {
+        "type": "range",
+        "id": "drawer_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "t:settings.border_opacity",
+        "default": 50,
+        "visible_if": "{{ settings.drawer_border != 'none' }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "drawer_drop_shadow",
+        "label": "t:settings.drop_shadow",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "t:names.icons",
+    "settings": [
+      {
+        "type": "select",
+        "id": "icon_stroke",
+        "label": "t:settings.stroke",
+        "options": [
+          {
+            "value": "thin",
+            "label": "t:options.thin"
+          },
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "heavy",
+            "label": "t:options.heavy"
+          }
+        ],
+        "default": "default"
+      }
+    ]
+  },
+  {
+    "name": "t:names.input_fields",
+    "settings": [
+      {
+        "type": "range",
+        "id": "input_border_width",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1
+      },
+      // {
+      //   "type": "range",
+      //   "id": "inputs_border_radius",
+      //   "min": 0,
+      //   "max": 32,
+      //   "step": 1,
+      //   "unit": "px",
+      //   "label": "t:settings.border_radius",
+      //   "default": 8
+      // },
+      {
+        "type": "select",
+        "id": "type_preset",
+        "label": "t:settings.type_preset",
+        "options": [
+          {
+            "value": "",
+            "label": "t:options.default"
+          },
+          {
+            "value": "paragraph",
+            "label": "t:options.paragraph"
+          },
+          {
+            "value": "h1",
+            "label": "t:options.h1"
+          },
+          {
+            "value": "h2",
+            "label": "t:options.h2"
+          },
+          {
+            "value": "h3",
+            "label": "t:options.h3"
+          },
+          {
+            "value": "h4",
+            "label": "t:options.h4"
+          },
+          {
+            "value": "h5",
+            "label": "t:options.h5"
+          },
+          {
+            "value": "h6",
+            "label": "t:options.h6"
+          }
+        ],
+        "default": "paragraph"
+      }
+    ]
+  },
+  {
+    "name": "t:names.popovers",
+    "settings": [
+      {
+        "type": "color_scheme",
+        "id": "popover_color_scheme",
+        "label": "t:settings.color_scheme",
+        "default": "scheme-1"
+      },
+      {
+        "type": "select",
+        "id": "popover_border",
+        "label": "t:settings.borders",
+        "options": [
+          {
+            "value": "none",
+            "label": "t:options.none"
+          },
+          {
+            "value": "solid",
+            "label": "t:options.solid"
+          }
+        ],
+        "default": "solid"
+      },
+      {
+        "type": "range",
+        "id": "popover_border_width",
+        "min": 0,
+        "max": 10,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1,
+        "visible_if": "{{ settings.popover_border != 'none' }}"
+      },
+      {
+        "type": "range",
+        "id": "popover_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "t:settings.border_opacity",
+        "default": 50,
+        "visible_if": "{{ settings.popover_border != 'none' }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "popover_drop_shadow",
+        "label": "t:settings.drop_shadow",
+        "default": true
+      }
+    ]
+  },
+  {
+      "name": "Frete e Entrega",
+      "settings": [
+    {
+      "type": "checkbox",
+      "id": "cep__show",
+      "label": "Mostrar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cep__title",
+      "label": "Título",
+      "default": "Calcular prazo de envio"
+    },
+    {
+      "type": "textarea",
+      "id": "cep__aviso",
+      "label": "Aviso",
+      "default": "*Este prazo é considerado a partir do despacho do pedido"
+    },
+    {
+      "type": "color",
+      "id": "cep__color",
+      "label": "Cor de destaque",
+      "default": "#3AA625"
+    },
+    {
+      "type": "checkbox",
+      "id": "cep__op1",
+      "label": "Opção 1",
+      "info": "Frete grátis",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cep__op1_title",
+      "label": "Título",
+      "default": "PAC"
+    },
+    {
+      "type": "text",
+      "id": "cep__op1_prazo",
+      "label": "Prazo",
+      "default": "11 dias úteis"
+    },
+    {
+      "type": "checkbox",
+      "id": "cep__op2",
+      "label": "Opção 2",
+      "info": "Frete pago",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "cep__op2_title",
+      "label": "Título",
+      "default": "SEDEX"
+    },
+    {
+      "type": "text",
+      "id": "cep__op2_prazo",
+      "label": "Prazo",
+      "default": "7 dias úteis"
+    },
+    {
+      "type": "text",
+      "id": "cep__op2_price",
+      "label": "Preço",
+      "default": "28,95"
+    },
+    {
+      "type": "checkbox",
+      "id": "cep__shop",
+      "label": "Mostrar loja",
+      "info": "As informações da loja são configuradas abaixo.",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "cep__shop_img",
+      "label": "Ícone da loja",
+      "info": "96 x 96px .webp recomendado"
+    },
+    {
+      "type": "text",
+      "id": "cep__shop_title",
+      "label": "Nome da loja",
+      "default": "Classic"
+    },
+    {
+      "type": "text",
+      "id": "cep__shop_local",
+      "label": "Endereço",
+      "default": "Av. das Flores, Resplendor – MG"
+    }
+    ]
+  },
+  {
+    "name": "Preços",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:settings.currency_code"
+      },
+      {
+        "type": "checkbox",
+        "id": "currency_code_enabled_product_pages",
+        "label": "t:settings.product_pages",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "currency_code_enabled_product_cards",
+        "label": "t:settings.product_cards",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "currency_code_enabled_cart_items",
+        "label": "t:settings.cart_items",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "currency_code_enabled_cart_total",
+        "label": "t:settings.cart_total",
+        "default": true
+      }
+    ]
+  },
+
+  {
+    "name": "Parcelas & juros",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Configuração de parcelas aceitas, parcelas sem juros e taxas de juros por parcela"
+      },
+
+      { "type": "header", "content": "Parcelas" },
+      {
+        "type": "range",
+        "id": "installments_accepted",
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "unit": "x",
+        "label": "Quantidade de parcelas",
+        "default": 12
+      },
+      {
+        "type": "range",
+        "id": "installments_interest_free",
+        "min": 1,
+        "max": 12,
+        "step": 1,
+        "unit": "x",
+        "label": "Parcelas sem juros",
+        "default": 12
+      },
+      {
+        "type": "select",
+        "id": "installments_format",
+        "label": "Formatação",
+        "info": "Válido para página do produto e cartão do produto.",
+        "options": [
+          {
+            "value": "max",
+            "label": "Parcela máxima"
+          },
+          {
+            "value": "max_interest_free",
+            "label": "Parcela máxima sem juros"
+          }
+        ],
+        "default": "max"
+      },
+
+      { "type": "header", "content": "Juros", "info": "Preencha os campos com ponto para taxas com mais de uma casa decimal. Com dúvida? Entre em contato conosco pelo [site oficial Dropmeta](https://dropmeta.com.br/)" },
+      {
+        "type": "text",
+        "id": "interest_1",
+        "label": "Parcela 1x",
+        "default": "0"
+      },
+      {
+        "type": "text",
+        "id": "interest_2",
+        "label": "Parcela 2x",
+        "default": "9.64"
+      },
+      {
+        "type": "text",
+        "id": "interest_3",
+        "label": "Parcela 3x",
+        "default": "11.23"
+      },
+      {
+        "type": "text",
+        "id": "interest_4",
+        "label": "Parcela 4x",
+        "default": "11.36"
+      },
+      {
+        "type": "text",
+        "id": "interest_5",
+        "label": "Parcela 5x",
+        "default": "14.31"
+      },
+      {
+        "type": "text",
+        "id": "interest_6",
+        "label": "Parcela 6x",
+        "default": "14.32"
+      },
+      {
+        "type": "text",
+        "id": "interest_7",
+        "label": "Parcela 7x",
+        "default": "16.72"
+      },
+      {
+        "type": "text",
+        "id": "interest_8",
+        "label": "Parcela 8x",
+        "default": "16.73"
+      },
+      {
+        "type": "text",
+        "id": "interest_9",
+        "label": "Parcela 9x",
+        "default": "19.69"
+      },
+      {
+        "type": "text",
+        "id": "interest_10",
+        "label": "Parcela 10x",
+        "default": "20.65"
+      },
+      {
+        "type": "text",
+        "id": "interest_11",
+        "label": "Parcela 11x",
+        "default": "20.66"
+      },
+      {
+        "type": "text",
+        "id": "interest_12",
+        "label": "Parcela 12x",
+        "default": "22.11"
+      }
+    ]
+  },
+  {
+    "name": "PIX",
+    "settings": [
+      {
+        "type": "range",
+        "id": "discount_pix",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "%",
+        "label": "Desconto",
+        "default": 5
+      }
+    ]
+  },
+  {
+    "name": "Checkout",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Checkout"
+      },
+      {
+        "type": "select",
+        "id": "checkout_mode",
+        "label": "Tipo",
+        "options": [
+          {
+            "value": "shopify",
+            "label": "Shopify"
+          },
+          {
+            "value": "transparent",
+            "label": "Transparente"
+          }
+        ],
+        "default": "shopify"
+      }
+    ]
+  },
+  {
+    "name": "Bandeiras",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Bandeiras a exibir no site",
+      },
+      {
+        "type": "select",
+        "id": "payment_mode",
+        "label": "Método padrão",
+        "options": [
+          {
+            "value": "shopify",
+            "label": "Shopify Padrão"
+          },
+          {
+            "value": "external",
+            "label": "Checkout externo"
+          }
+        ],
+        "default": "shopify"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_visa",
+        "default": true,
+        "label": "Visa"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_americanexpress",
+        "default": true,
+        "label": "American Express"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_elo",
+        "default": true,
+        "label": "Elo"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_mastercard",
+        "default": true,
+        "label": "Mastercard"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_hipercard",
+        "default": true,
+        "label": "Hipercard"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_paypal",
+        "default": true,
+        "label": "PayPal"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_applepay",
+        "default": true,
+        "label": "Apple Pay"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_googlepay",
+        "default": true,
+        "label": "Google Pay"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_samsungpay",
+        "default": true,
+        "label": "Samsung Pay"
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_pix",
+        "default": true,
+        "label": "PIX",
+        "info": "Ao desativar essa opção, você também está removendo automaticamente o PIX das Formas de Pagamento exibidas na Página de produto."
+      },
+      {
+        "type": "checkbox",
+        "id": "payments_boleto",
+        "default": true,
+        "label": "Boleto",
+        "info": "Ao desativar essa opção, você também está removendo automaticamente o Boleto das Formas de Pagamento exibidas na página de produto."
+      }
+    ]
+  },
+  {
+    "name": "t:names.product_cards",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "quick_add",
+        "label": "t:settings.quick_add",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "mobile_quick_add",
+        "label": "t:settings.mobile_quick_add",
+        "default": false,
+        "visible_if": "{{ settings.quick_add == true }}"
+      },
+      {
+        "type": "color_scheme",
+        "id": "quick_add_color_scheme",
+        "label": "t:settings.quick_add_colors",
+        "default": "scheme-1",
+        "visible_if": "{{ settings.quick_add == true }}"
+      },
+      {
+        "type": "header",
+        "content": "t:settings.media"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_second_image_on_hover",
+        "label": "t:settings.show_second_image_on_hover",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "product_card_carousel",
+        "label": "t:settings.product_card_carousel",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "t:names.search",
+    "settings": [
+      {
+        "type": "collection",
+        "id": "empty_state_collection",
+        "label": "t:settings.empty_state_collection",
+        "info": "t:settings.empty_state_collection_info"
+      },
+      {
+        "type": "header",
+        "content": "t:names.predictive_search"
+      },
+      {
+        "type": "range",
+        "id": "product_corner_radius",
+        "min": 0,
+        "max": 32,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.product_corner_radius",
+        "default": 0
+      },
+      {
+        "type": "range",
+        "id": "card_corner_radius",
+        "min": 0,
+        "max": 16,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.card_corner_radius",
+        "default": 0
+      },
+      {
+        "type": "select",
+        "id": "card_title_case",
+        "label": "t:settings.product_and_card_title_case",
+        "options": [
+          {
+            "value": "default",
+            "label": "t:options.default"
+          },
+          {
+            "value": "uppercase",
+            "label": "t:options.uppercase"
+          }
+        ],
+        "default": "default"
+      }
+    ]
+  },
+  {
+    "name": "t:names.swatches",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_variant_image",
+        "label": "t:settings.variant_images",
+        "default": false
+      },
+      {
+        "type": "range",
+        "id": "variant_swatch_width",
+        "min": 16,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.width",
+        "default": 30
+      },
+      {
+        "type": "range",
+        "id": "variant_swatch_height",
+        "min": 16,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.height",
+        "default": 30
+      },
+      {
+        "type": "select",
+        "id": "variant_swatch_border_style",
+        "label": "t:settings.borders",
+        "options": [
+          {
+            "value": "none",
+            "label": "t:options.none"
+          },
+          {
+            "value": "solid",
+            "label": "t:options.solid"
+          }
+        ],
+        "default": "solid"
+      },
+      {
+        "type": "range",
+        "id": "variant_swatch_border_width",
+        "min": 0,
+        "max": 10,
+        "step": 0.5,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1,
+        "visible_if": "{{ settings.variant_swatch_border_style != 'none' }}"
+      },
+      {
+        "type": "range",
+        "id": "variant_swatch_border_opacity",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "t:settings.border_opacity",
+        "default": 10,
+        "visible_if": "{{ settings.variant_swatch_border_style != 'none' }}"
+      }
+    ]
+  },
+  {
+    "name": "t:names.variant_pickers",
+    "settings": [
+      {
+        "type": "header",
+        "content": "t:content.variant_settings"
+      },
+      {
+        "type": "header",
+        "content": "t:content.buttons"
+      },
+      {
+        "type": "range",
+        "id": "variant_button_border_width",
+        "min": 0,
+        "max": 4,
+        "step": 1,
+        "unit": "px",
+        "label": "t:settings.border_width",
+        "default": 1
+      },
+      {
+        "type": "select",
+        "id": "variant_button_width",
+        "label": "t:settings.width",
+        "options": [
+          {
+            "value": "default-width-buttons",
+            "label": "t:options.fit"
+          },
+          {
+            "value": "equal-width-buttons",
+            "label": "t:options.fill"
+          }
+        ],
+        "default": "equal-width-buttons"
+      }
+    ]
+  },
+  {
+    "name": "Redes sociais",
+    "settings": [
+      { "type": "paragraph", "content": "Preencha apenas as redes que você usa. O ícone só aparece se o link tiver um perfil válido." },
+      { "type": "text", "id": "social_instagram_url", "label": "Instagram" },
+      { "type": "text", "id": "social_facebook_url",  "label": "Facebook" },
+      { "type": "text", "id": "social_tiktok_url",    "label": "TikTok" },
+      { "type": "text", "id": "social_x_url",         "label": "X (Twitter)" },
+      { "type": "text", "id": "social_tumblr_url",    "label": "Tumblr" },
+      { "type": "text", "id": "social_youtube_url",   "label": "YouTube" },
+      { "type": "text", "id": "social_linkedin_url",  "label": "LinkedIn" },
+      { "type": "text", "id": "social_pinterest_url", "label": "Pinterest" },
+      { "type": "text", "id": "social_vimeo_url",     "label": "Vimeo" },
+      { "type": "text", "id": "social_snapchat_url",  "label": "Snapchat" },
+      { "type": "text", "id": "social_spotify_url",   "label": "Spotify" },
+      { "type": "text", "id": "social_threads_url",   "label": "Threads" },
+      { "type": "text", "id": "social_whatsapp_url",  "label": "WhatsApp" },
+      { "type": "text", "id": "social_reddit_url",    "label": "Reddit" },
+      { "type": "text", "id": "social_telegram_url",  "label": "Telegram" },
+      { "type": "text", "id": "social_twitch_url",    "label": "Twitch" }
+    ]
+  }
+
+]

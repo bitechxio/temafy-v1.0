@@ -1,0 +1,244 @@
+<!doctype html>
+<html
+  class="no-js{% if request.design_mode %} shopify-design-mode{% endif %}"
+  lang="{{ request.locale.iso_code }}"
+>
+  <head>
+    
+    <style>
+  body, main { opacity: 1 !important; visibility: visible !important; }
+</style>
+    {%- render 'theme-styles-variables' -%}
+    
+    {%- if settings.favicon != blank -%}
+      <link
+        rel="icon"
+        type="image/png"
+        href="{{ settings.favicon | image_url: width: 32, height: 32 }}"
+      >
+    {%- endif -%}
+    {%- render 'stylesheets' -%}
+    <link
+      rel="expect"
+      href="#DmTheme"
+      blocking="render"
+      id="view-transition-render-blocker"
+    >
+
+    {%- render 'meta-tags' -%}
+    {%- render 'fonts' -%}
+    {%- render 'scripts' -%}
+    {%- render 'color-schemes' -%}
+
+    {% if request.design_mode %}
+      {%- render 'theme-editor' -%}
+    {% endif %}
+
+    {{ content_for_header }}
+    <script src="{{ 'variant-sync-pix.js' | asset_url }}" defer></script>
+  </head>
+
+  <body class="page-width-{{ settings.page_width }} card-hover-effect-{{ settings.card_hover_effect }}">
+    {% render 'skip-to-content-link', href: '#DmTheme', text: 'accessibility.skip_to_text' %}
+    <div id="header-group">
+      {% sections 'header-group' %}
+    </div>
+
+    <script>
+      // Inline header height and menu style calculations to prevent layout shift
+      // Note: Keep this in sync with related helpers in assets/utilities.js
+      (function setHeaderHeighCustomProperties() {
+        const header = document.querySelector('header-component');
+        const headerGroup = document.querySelector('#header-group');
+        const hasHeaderSection = headerGroup?.querySelector('.header-section');
+
+        if (!header || !headerGroup) return;
+
+        const headerTopRow = header.querySelector('.header__row--top');
+        const headerHeight = header.offsetHeight;
+
+        // Calculate total height of non-header sections in the header group
+        let headerGroupHeight = 0;
+        const children = headerGroup.children;
+        for (let i = 0; i < children.length; i++) {
+          const element = children[i];
+          if (element === header || !(element instanceof HTMLElement)) continue;
+          headerGroupHeight += element.offsetHeight;
+        }
+
+        // Transparent header offset compensation when followed by section content
+        if (header.hasAttribute('transparent') && header.parentElement?.nextElementSibling) {
+          headerGroupHeight += headerHeight;
+        }
+
+        document.body.style.setProperty('--header-height', `${headerHeight}px`);
+        document.body.style.setProperty('--header-group-height', `${headerGroupHeight}px`);
+
+        if (headerTopRow) {
+          window.requestAnimationFrame(function () {
+            header.style.setProperty('--top-row-height', `${headerTopRow.offsetHeight}px`);
+          });
+        }
+
+        if (!hasHeaderSection || !header.hasAttribute('transparent')) {
+          document.body.style.setProperty('--transparent-header-offset-boolean', '0');
+          return;
+        }
+
+        const hasImmediateSection = hasHeaderSection.nextElementSibling?.classList.contains('shopify-section');
+        const shouldApplyOffset = !hasImmediateSection ? '1' : '0';
+        document.body.style.setProperty('--transparent-header-offset-boolean', shouldApplyOffset);
+      })();
+
+      (function setHeaderMenuStyle() {
+        const headerComponent = document.querySelector('#header-component');
+        if (headerComponent) {
+          const isTouchDevice = 'ontouchstart' in window && navigator.maxTouchPoints > 0;
+          const overflowList = headerComponent.querySelector('overflow-list');
+          const hasReachedMinimum = overflowList && overflowList.hasAttribute('minimum-reached');
+          headerComponent.dataset.menuStyle = isTouchDevice || hasReachedMinimum ? 'drawer' : 'menu';
+        }
+      })();
+    </script>
+
+    <script
+      src="{{ 'critical.js' | asset_url }}"
+      type="module"
+      blocking="render"
+    ></script>
+
+    <main
+      id="DmTheme"
+      class="content-for-layout"
+      role="main"
+      data-page-transition-enabled="{{ settings.page_transition_enabled }}"
+      data-product-transition="{{ settings.transition_to_main_product }}"
+      data-template="{{ template }}"
+    >
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+        
+    {% render 'search-modal' %}
+    {% if settings.quick_add or settings.mobile_quick_add %}
+      {% render 'quick-add-modal' %}
+    {% endif %}
+
+    <style>
+      :root {
+        
+        --rounded-layout: {{ settings.rounded_layout }}px;
+        --rounded-button: {{ settings.rounded_button }}px;
+        --lacuna-lg:   40px;
+        --lacuna-md:   20px;
+        --lacuna-sm:   15px;
+        --lacuna-xs:   5px;
+        --padding-lg:  30px;
+        --padding-md:  20px;
+        --padding-sm:  15px;
+
+        --padding-b-s: 5rem;
+        --padding-b-e: 5rem;
+
+      }
+      @media(max-width: 700px){
+        :root{
+          --padding-b-s: 3.75rem;
+          --padding-b-e: 3.75rem;
+        }
+      }
+    </style>
+<script>
+(function () {
+  const normalize = (str) =>
+    (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+
+  function getPersonalizacaoRadios() {
+    const radios = document.querySelectorAll(
+      "variant-picker input[type='radio']"
+    );
+
+    return [...radios].filter((r) =>
+      normalize(r.name).includes("personalizacao")
+    );
+  }
+
+  function updateVisibility() {
+    const wrapper = document.getElementById("personalizacao-wrapper");
+    if (!wrapper) return;
+
+    const radios = getPersonalizacaoRadios();
+
+    if (!radios.length) {
+      wrapper.classList.add("forced-hide");
+      clearInputs();
+      return;
+    }
+
+    const checked = radios.find((r) => r.checked);
+    if (!checked || normalize(checked.value) !== "sim") {
+      wrapper.classList.add("forced-hide");
+      clearInputs();
+      return;
+    }
+
+    wrapper.classList.remove("forced-hide");
+  }
+
+  function clearInputs() {
+    document
+      .querySelectorAll("[data-personalizacao-input]")
+      .forEach((input) => {
+        input.value = "";
+      });
+  }
+
+  document.addEventListener("change", updateVisibility);
+  document.addEventListener("DOMContentLoaded", updateVisibility);
+
+  document.addEventListener(
+    "submit",
+    function (e) {
+      const form = e.target;
+      if (!(form instanceof HTMLFormElement)) return;
+      if (!form.querySelector('input[name="id"]')) return;
+
+      // Remove properties antigas
+      form
+        .querySelectorAll('input[name^="properties["]')
+        .forEach((el) => {
+          if (el.dataset.personalizacaoHidden) el.remove();
+        });
+
+      const radios = getPersonalizacaoRadios();
+      const checked = radios.find((r) => r.checked);
+      if (!checked || normalize(checked.value) !== "sim") return;
+
+      document
+        .querySelectorAll("[data-personalizacao-input]")
+        .forEach((input) => {
+          const value = input.value.trim();
+          const propertyName = input.dataset.propertyName;
+
+          if (!value || !propertyName) return;
+
+          const hidden = document.createElement("input");
+          hidden.type = "hidden";
+          hidden.name = `properties[${propertyName}]`;
+          hidden.value = value;
+          hidden.dataset.personalizacaoHidden = "true";
+
+          form.appendChild(hidden);
+        });
+    },
+    true
+  );
+})();
+</script></body>
+  {%- if settings.addzap -%}{% render 'whatsapp' %}{%- endif -%}
+</html>
+{% comment %} v.3.5 | Stable {% endcomment %}

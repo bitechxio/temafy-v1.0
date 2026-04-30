@@ -1,0 +1,1 @@
+export class RecentlyViewed{static#t="viewedProducts";static#e=4;static addProduct(t){let e=this.getProducts();e=e.filter((e=>e!==t)),e.unshift(t),e=e.slice(0,this.#e),localStorage.setItem(this.#t,JSON.stringify(e))}static clearProducts(){localStorage.removeItem(this.#t)}static getProducts(){return JSON.parse(localStorage.getItem(this.#t)||"[]")}}

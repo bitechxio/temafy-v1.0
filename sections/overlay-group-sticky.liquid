@@ -1,0 +1,85 @@
+ <div style="pointer-events: none; display: flex; flex-direction: column; width: 100%; position: fixed; bottom: 0; left: 0; z-index: var(--layer-sticky)">
+  {%- for block in section.blocks -%}
+    <div {{ block.shopify_attributes }}>
+      {%- case block.type -%}
+        {%- when 'stories-sticky' -%}
+          {% render 'stories-sticky', block: block, section: section %}
+
+        {%- when 'quick-purchase' -%}
+          {% render 'quick-purchase', block: block, section: section %}
+      {%- endcase -%}
+    </div>
+  {%- endfor -%}
+</div>
+
+{% schema %}
+{
+  "name": "Sobreposições",
+  "settings": [
+    {
+        "type": "paragraph",
+        "content": "Gatilhos fixos na parte inferior da página."
+    }
+  ],
+  "blocks": [
+    {
+        "type": "quick-purchase",
+        "name": "Compra rápida",
+        "settings": [
+            {
+                "type": "paragraph",
+                "content": "Pop-up de compra rápida suspensa. Disponível nos formatos desktop e mobile"
+            }
+        ]
+    },
+    {
+        "type": "stories-sticky",
+        "name": "Stories em pop-up",
+        "settings": [
+          {
+            "type": "paragraph",
+            "content": "Pop-up de stories em vídeo fixo na página."
+          },
+          {
+              "type": "video",
+              "id": "video",
+              "label": "Story 1"
+          },
+          {
+              "type": "video",
+              "id": "video_2",
+              "label": "Story 2"
+          },
+          {
+              "type": "video",
+              "id": "video_3",
+              "label": "Story 3"
+          },
+          {
+            "type": "header",
+            "content": "Perfil"
+          },
+          {
+            "type": "image_picker",
+            "id": "user_photo",
+            "label": "Foto"
+          },
+          {
+            "type": "text",
+            "id": "user_name",
+            "label": "Nome de usuário",
+            "default": "seuarrouba",
+            "info": "Recomendado não usar o '@'."
+          }
+        ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Sobreposições",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}
+{% # theme-check-enable %}

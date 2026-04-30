@@ -1,0 +1,434 @@
+{%- liquid
+  assign layout_type = section.settings.layout_type
+  if layout_type == blank
+    assign layout_type = section.settings.layout_mode
+  endif
+
+  assign dm_bg   = section.settings.background | default: ''
+  assign dm_text = section.settings.text_color | default: ''
+
+  assign ov_color = section.settings.overlay_color | default: '#000000'
+  assign ov_op    = section.settings.overlay_opacity | default: 30
+
+assign dm_aspect = section.settings.aspect | default: '4-5'
+assign dm_ratio  = '4 / 5'
+
+if dm_aspect == 'auto'
+  assign dm_ratio = ''
+elsif dm_aspect == '1-1' or dm_aspect == '2-2'
+  assign dm_ratio = '1 / 1'
+elsif dm_aspect == '4-5'
+  assign dm_ratio = '4 / 5'
+elsif dm_aspect == '16-9'
+  assign dm_ratio = '16 / 9'
+endif
+
+  assign has_header = false
+  if section.settings.subheading != blank or section.settings.heading != blank
+    assign has_header = true
+  endif
+
+  case layout_type
+    when 'grid'
+      assign classes = 'resource-list--grid'
+      capture styles
+        echo '--resource-list-column-gap-desktop: var(--lacuna-md);'
+        echo '--resource-list-row-gap-desktop: var(--lacuna-md);'
+        echo '--resource-list-columns: repeat(' | append: section.settings.columns | append: ', 1fr);'
+        echo '--resource-list-columns-mobile: repeat(' | append: section.settings.mobile_columns | append: ', 1fr);'
+      endcapture
+    when 'carousel'
+      assign classes = 'resource-list__carousel'
+      capture styles
+        echo '--resource-list-column-gap-desktop: var(--lacuna-md);'
+        echo '--column-count: ' | append: section.settings.columns | append: ';'
+        echo '--column-count-mobile: ' | append: section.settings.mobile_columns | append: ';'
+        echo '--mobile-card-size: ' | append: section.settings.mobile_card_size | append: ';'
+      endcapture
+    else
+      assign classes = 'resource-list--grid'
+      capture styles
+        echo '--resource-list-column-gap-desktop: var(--lacuna-md);'
+        echo '--resource-list-row-gap-desktop: var(--lacuna-md);'
+        echo '--resource-list-columns: repeat(' | append: section.settings.columns | append: ', 1fr);'
+        echo '--resource-list-columns-mobile: repeat(' | append: section.settings.mobile_columns | append: ', 1fr);'
+      endcapture
+  endcase
+
+-%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    section-resource-list
+    spacing-style
+  "
+  style="
+    --column-count-mobile: {{ section.settings.mobile_columns }};
+    gap: var(--lacuna-lg) 0;
+    {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+    {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+    {% if dm_bg != blank %}--dm-bg: {{ dm_bg }};{% endif %}
+    {% if dm_text != blank %}--dm-text: {{ dm_text }};{% endif %}
+  "
+>
+  {% if has_header %}
+    <div style="display:flex;flex-direction:row;gap:var(--lacuna-md);justify-content:space-between;">
+      <div style="display:flex;flex-direction:column;gap:var(--lacuna-md);">
+        {% if section.settings.subheading != blank %}
+          <p class="subheading">{{ section.settings.subheading | escape }}</p>
+        {% endif %}
+        {% if section.settings.heading != blank %}
+          <h2 class="h2">{{ section.settings.heading | escape }}</h2>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+
+  {% capture list_items %}
+    {%- assign has_any = false -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'collection_item' -%}
+        {%- liquid
+          assign c = block.settings.collection
+          assign c_url = c.url
+          assign img = block.settings.image_override
+          if img == blank and c
+            assign img = c.featured_image | default: c.image
+          endif
+          assign title = block.settings.title_override
+          if title == blank and c
+            assign title = c.title
+          endif
+          assign sub = block.settings.subheading
+          assign title_tag = block.settings.title_size | default: 'h3'
+          assign pos = block.settings.text_position | default: 'bottom-center'
+          assign show_count = section.settings.show_count
+          assign count = 0
+          if c
+            assign count = c.all_products_count | default: c.products_count
+          endif
+        -%}
+        {%- assign has_any = true -%}
+        <div class="resource-list__item" {{ block.shopify_attributes }}>
+          <div class="clist__card">
+            {%- if c_url != blank -%}<a href="{{ c_url }}" class="clist__card-link" aria-label="Abrir coleção {{ title | escape }}">{%- endif -%}
+              <div class="clist__media{% if dm_aspect == 'auto' %} clist__media--auto{% endif %}"
+                  style="{% if dm_ratio != blank %}--dm-aspect: {{ dm_ratio }};{% endif %}{% if dm_aspect == '2-2' %}border-radius: 500px;{% endif %}">
+                {%- if img != blank -%}
+                  {%- assign dm_sizes = '(max-width: 749px) 84vw, (max-width: 989px) 44vw, 22vw' -%}
+                  {{ img | image_url: width: img.width | image_tag: loading: 'lazy', decoding: 'async', fetchpriority: 'low', widths: '320,480,640,750,900,1200,1600,2000', sizes: dm_sizes, class: 'clist__media-img' }}
+                {%- else -%}
+                  <div class="clist__media-ph" aria-hidden="true">{{ 'image' | placeholder_svg_tag: 'dm-ph' }}</div>
+                {%- endif -%}
+                <div class="clist__media-overlay" style="
+                  {% if section.settings.overlay_style == 'solid' %}
+                    background-color: {{ ov_color }};
+                  {% endif %}
+                  {% if section.settings.overlay_style == 'gradient' %}
+                    background-image: linear-gradient(to {{ section.settings.overlay_direction }}, transparent, {{ ov_color }});
+                  {% endif %}
+                    opacity: {{ ov_op | times: 0.01 }};">
+                </div>
+                {%- if section.settings.title_placement != 'external' -%}
+                  <div class="clist__content clist__content--pos-{{ pos }}" style="color: {{ section.settings.text_color | default: '#ffffff' }};">
+                    <div class="clist__text">
+                      {%- if sub != blank -%}<p class="subheading">{{ sub | escape }}</p>{%- endif -%}
+                      <{{ title_tag }} class="clist__title {{ block.settings.title_size }}">{{ title | escape }}</{{ title_tag }}>
+                      {%- if show_count and count > 0 -%}<p class="clist__meta paragraph">{{ count }} {{ count | pluralize: 'produto', 'produtos' }}</p>{%- endif -%}
+                    </div>
+                  </div>
+                {%- endif -%}
+              </div>
+              {%- if section.settings.title_placement == 'external' -%}
+                <div class="clist__external clist__content--pos-{{ pos }}" style="color: {{ section.settings.text_color | default: 'inherit' }};">
+                  {%- if sub != blank -%}<p class="subheading">{{ sub | escape }}</p>{%- endif -%}
+                  <{{ title_tag }} class="clist__title {{ block.settings.title_size }}">{{ title | escape }}</{{ title_tag }}>
+                  {%- if show_count and count > 0 -%}<p class="clist__meta">{{ count }} {{ count | pluralize: 'produto', 'produtos' }}</p>{%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- if c_url != blank -%}</a>{%- endif -%}
+          </div>
+        </div>
+        {%- unless forloop.last -%}<!--@list/split-->{%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if has_any == false -%}
+      <div class="resource-list__item">
+        <div class="clist__card">
+          <div class="clist__media" style="--dm-aspect: {{ dm_ratio }};">
+            <div class="clist__media-ph" aria-hidden="true">{{ 'image' | placeholder_svg_tag: 'dm-ph' }}</div>
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+  {% endcapture %}
+
+  {%- assign list_items_array = list_items | strip | split: '<!--@list/split-->' -%}
+  {%- assign slide_count = list_items_array.size -%}
+
+  <div
+    class="
+      resource-list
+      {% if section.settings.carousel_on_mobile and layout_type != 'carousel' %}
+        hidden--mobile
+      {% endif %}
+      {{ classes }}
+    "
+    style="{{ styles }}"
+    {% if layout_type == 'grid' %}
+      data-testid="resource-list-grid"
+    {% endif %}
+  >
+    {% case layout_type %}
+      {% when 'grid' %}
+        {{ list_items }}
+      {% when 'carousel' %}
+        {% render 'resource-list-carousel',
+          ref: 'resourceListCarouselCollections',
+          slides: list_items_array,
+          slide_count: slide_count,
+          settings: section.settings
+        %}
+      {% else %}
+        {{ list_items }}
+    {% endcase %}
+  </div>
+
+  {% if section.settings.carousel_on_mobile and layout_type != 'carousel' %}
+    <div
+      class="
+        resource-list
+        hidden--desktop
+      "
+      style="
+        --resource-list-column-gap-desktop: var(--lacuna-md);
+        --column-count: {{ section.settings.columns }};
+        --mobile-card-size: {{ section.settings.mobile_card_size }};
+      "
+    >
+      {% render 'resource-list-carousel',
+        ref: 'resourceListCarouselCollectionsMobile',
+        slides: list_items_array,
+        slide_count: slide_count,
+        settings: section.settings
+      %}
+    </div>
+  {% endif %}
+
+  <div class="section-resource-list__content" style="--horizontal-alignment: {{ section.settings.horizontal_alignment }};">
+    {%- content_for 'blocks' -%}
+  </div>
+</div>
+
+<style>
+.clist__media{
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  aspect-ratio: var(--dm-aspect, 4 / 5);
+}
+
+.clist__media--auto{
+  aspect-ratio: 1 / 1;
+}
+
+.clist__media-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Se overlay e conteúdo dependem de ficar por cima */
+.clist__media-overlay,
+.clist__content{
+  position: absolute;
+  inset: 0;
+}
+
+{% if settings.card_hover_effect == 'subtle-zoom' or settings.card_hover_effect == 'scale' %}
+.clist__card:hover .clist__media-img{transform:scale(1.04)}
+{% endif %}
+</style>
+
+{% schema %}
+{
+  "name": "Lista de coleções",
+  "class": "ui-test-collection-list",
+  "disabled_on": { "templates": ["password"], "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "select", "id": "layout_type", "label": "Tipo", "options": [
+      { "value": "grid", "label": "Grade" },
+      { "value": "carousel", "label": "Carrossel" }
+    ], "default": "carousel" },
+    { "type": "checkbox", "id": "carousel_on_mobile", "label": "Carrossel em dispositivos móveis", "default": false, "visible_if": "{{ section.settings.layout_type != 'carousel' }}" },
+    { "type": "range", "id": "columns", "label": "Colunas", "min": 1, "max": 8, "step": 1, "default": 4, "visible_if": "{{ section.settings.layout_type != 'editorial' }}" },
+    { "type": "select", "id": "mobile_columns", "label": "Colunas em dispositivos móveis", "options": [
+      { "value": "1", "label": "1" },
+      { "value": "2", "label": "2" }
+    ], "default": "2", "visible_if": "{{ section.settings.layout_type == 'grid' and section.settings.carousel_on_mobile == false }}" },
+    { "type": "select", "id": "mobile_card_size", "label": "Colunas em dispositivos móveis", "options": [
+      { "value": "60cqw", "label": "1" },
+      { "value": "44cqw", "label": "2" }
+    ], "default": "60cqw", "visible_if": "{{ section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}" },
+    { "type": "header", "content": "Cabeçalho" },
+    { "type": "text", "id": "subheading", "label": "Subtítulo" },
+    { "type": "text", "id": "heading", "label": "Título", "default": "Coleções em destaque" },
+    { "type": "header", "content": "Cartão" },
+    { "type": "color", "id": "background", "label": "Fundo" },
+    { "type": "color", "id": "text_color", "label": "Texto" },
+    { "type": "select", "id": "title_placement", "label": "Posição", "options": [
+      { "value": "internal", "label": "Interno" },
+      { "value": "external", "label": "Externo" }
+    ], "default": "internal" },
+    { "type": "select", "id": "aspect", "label": "Proporção da imagem", "options": [
+      { "value": "4-5", "label": "Retrato" },
+      { "value": "1-1", "label": "Quadrado" },
+      { "value": "2-2", "label": "Redondo" },
+      { "value": "16-9", "label": "Paisagem" }
+    ], "default": "4-5" },
+    { "type": "checkbox", "id": "show_count", "label": "Quantidade de produtos", "default": true },
+    { "type": "header", "content": "Aparência" },
+
+    { "type": "color", "id": "overlay_color", "label": "Cor da sobreposição", "default": "#000000" },
+    { "type": "range", "id": "overlay_opacity", "label": "Opacidade da sobreposição", "min": 0, "max": 100, "step": 1, "unit": "%", "default": 30 },
+    {
+      "type": "select",
+      "id": "overlay_style",
+      "label": "Estilo da sobreposição",
+      "options": [
+        {
+          "value": "solid",
+          "label": "Sólido"
+        },
+        {
+          "value": "gradient",
+          "label": "Gradiente"
+        }
+      ],
+      "default": "solid"
+    },
+    {
+      "type": "select",
+      "id": "overlay_direction",
+      "label": "Direção do gradiente",
+      "options": [
+        {
+          "value": "top",
+          "label": "Para cima"
+        },
+        {
+          "value": "bottom",
+          "label": "Para baixo"
+        }
+      ],
+      "default": "top",
+      "visible_if": "{{ section.settings.overlay_style == 'gradient' }}"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de cores", "default": "scheme-1" },
+    { "type": "header", "content": "Navegação" },
+    { "type": "select", "id": "icons_style", "label": "Ícones", "options": [
+      { "value": "arrow", "label": "Setas" },
+      { "value": "chevron", "label": "Chevrons" },
+      { "value": "arrows_large", "label": "Setas grandes" },
+      { "value": "chevron_large", "label": "Chevrons grandes" },
+      { "value": "none", "label": "Nenhum" }
+    ], "default": "arrow", "visible_if": "{{ section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}" },
+    { "type": "select", "id": "icons_shape", "label": "Fundo do ícone", "options": [
+      { "value": "none", "label": "Nenhum" },
+      { "value": "circle", "label": "Círculo" },
+      { "value": "square", "label": "Quadrado" }
+    ], "default": "none", "visible_if": "{{ section.settings.icons_style != 'none' and section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}" },
+    { "type": "header", "content": "Layout da seção" },
+    { "type": "select", "id": "section_width", "label": "Largura da seção", "options": [
+      { "value": "page-width", "label": "Página" },
+      { "value": "full-width", "label": "Total" }
+    ], "default": "page-width" },
+    { "type": "select", "id": "horizontal_alignment", "label": "Alinhamento horizontal", "options": [
+      { "value": "flex-start", "label": "Esquerda" },
+      { "value": "center", "label": "Centro" },
+      { "value": "flex-end", "label": "Direita" }
+    ], "default": "flex-start" },
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_item",
+      "name": "Coleção",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Coleção" },
+        { "type": "image_picker", "id": "image_override", "label": "Imagem (opcional)" },
+        { "type": "text", "id": "subheading", "label": "Subtítulo" },
+        { "type": "text", "id": "title_override", "label": "Título" },
+        { "type": "select", "id": "title_size", "label": "Tamanho do título", "options": [
+          { "value": "h1", "label": "Título 1" },
+          { "value": "h2", "label": "Título 2" },
+          { "value": "h3", "label": "Título 3" },
+          { "value": "h4", "label": "Título 4" },
+          { "value": "h5", "label": "Título 5" },
+          { "value": "h6", "label": "Título 6" },
+          { "value": "p",  "label": "Parágrafo" }
+        ], "default": "h3" },
+        { "type": "header", "content": "Layout do texto" },
+        { "type": "select", "id": "text_position", "label": "Posição do conteúdo", "options": [
+          { "value": "top-start", "label": "Superior esquerdo" },
+          { "value": "top-center", "label": "Superior centro" },
+          { "value": "top-end", "label": "Superior direito" },
+          { "value": "center-start", "label": "Meio esquerdo" },
+          { "value": "center", "label": "Meio centro" },
+          { "value": "center-end", "label": "Meio direito" },
+          { "value": "bottom-start", "label": "Inferior esquerdo" },
+          { "value": "bottom-center", "label": "Inferior centro" },
+          { "value": "bottom-end", "label": "Inferior direito" }
+        ], "default": "bottom-center" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Lista de coleções",
+      "category": "t:categories.collections",
+      "blocks": [
+        { "type": "collection_item" },
+        { "type": "collection_item" },
+        { "type": "collection_item" },
+        { "type": "collection_item" },
+        { "type": "collection_item" }
+      ],
+      "settings": {
+        "layout_type": "carousel",
+        "columns": 3,
+        "heading": "Lista de coleções",
+        "subheading": "Coleções",
+        "mobile_columns": "2",
+        "mobile_card_size": "60cqw",
+        "icons_style": "arrow",
+        "icons_shape": "circle",
+        "section_width": "page-width",
+        "color_scheme": "scheme-1",
+        "padding_block_start": true,
+        "padding_block_end": false,
+        "aspect": "4-5",
+        "overlay_opacity": 30,
+        "show_count": true
+      }
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,59 @@
+
+<script>
+(() => {
+  const root = document.getElementById('dm-ll-{{ section_id }}');
+  if (!root) return;
+
+  // ---- Revelação leve dos itens (IntersectionObserver)
+  const list = root.querySelector('.dm-ll-list');
+  const items = list ? Array.from(list.children) : [];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('dm-ll-in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { root: list.matches('[style*="overflow-x: auto"]') ? list : null, rootMargin: '0px 0px -5% 0px', threshold: 0.1 });
+    items.forEach(el => io.observe(el));
+  } else {
+    // Fallback sem IO
+    items.forEach(el => el.classList.add('dm-ll-in'));
+  }
+
+  // ---- Controles do carrossel (só em mobile quando NÃO empilha)
+  {% unless configs.stack_mobile %}
+  const mq = window.matchMedia('(max-width: 699px)');
+  const ctrlWrap = root.querySelector('.dm-ll-ctrl');
+  const prev = ctrlWrap?.querySelector('.dm-ll-prev');
+  const next = ctrlWrap?.querySelector('.dm-ll-next');
+
+  const isCarouselActive = () => mq.matches;
+
+  const getStep = () => {
+    const firstItem = list.querySelector('.dm-ll-item');
+    const gap = parseFloat(getComputedStyle(list).gap || '0');
+    return firstItem ? (firstItem.getBoundingClientRect().width + gap) : 300;
+  };
+
+  const updateButtons = () => {
+    if (!isCarouselActive() || !list) {
+      if (prev) prev.disabled = true;
+      return;
+    }
+    const max = list.scrollWidth - list.clientWidth;
+    if (prev) prev.disabled = list.scrollLeft <= 0;
+    if (next) next.disabled = list.scrollLeft >= (max - 1);
+  };
+
+  prev?.addEventListener('click', () => list.scrollBy({ left: -getStep(), behavior: 'smooth' }));
+  next?.addEventListener('click', () => list.scrollBy({ left:  getStep(), behavior: 'smooth' }));
+  list?.addEventListener('scroll', () => requestAnimationFrame(updateButtons));
+  window.addEventListener('resize', updateButtons, { passive: true });
+
+  // Inicializa estado
+  updateButtons();
+  {% endunless %}
+})();
+</script>

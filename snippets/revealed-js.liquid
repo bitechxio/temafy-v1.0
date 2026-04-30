@@ -1,0 +1,84 @@
+<script data-dm-part="rv1" data-v="1">
+(function(){
+  "use strict";
+  var DM = window.DM$ || (window.DM$ = {
+    inits: {},
+    booted: {},
+    add: function(sig, fn){
+      (this.inits[sig] = this.inits[sig] || []).push(fn);
+    },
+    boot: function(sig){
+      var runList = sig ? (this.inits[sig] || []) : Object.values(this.inits).flat();
+      if(!runList.length) return;
+      runList.forEach(function(fn){
+        try { fn(); } catch(e){}
+      });
+      if(sig) this.booted[sig] = true;
+    }
+  });
+
+  if(typeof window.DM$OK !== "function"){
+    window.DM$OK = function(/*sig*/){ return true; };
+  }
+
+  DM.add("rv1", function(){
+    if(!window.DM$OK("rv1")) return; 
+
+    if(!customElements.get("x-rv1")){
+      class XRV1 extends HTMLElement{
+        connectedCallback(){
+          this._clip = parseFloat(this.getAttribute("data-cp") || "40");
+          this._zoom = parseFloat(this.getAttribute("data-z")  || "1.4");
+          this._clipper = this.querySelector(".rv1-clip");
+          this._imgs = this.querySelectorAll(".rv1-clip img");
+          if(!this._clipper) return;
+
+          this._tick = false;
+          this._ons = this._onScroll.bind(this);
+          window.addEventListener("scroll", this._ons, { passive:true });
+          window.addEventListener("resize", this._ons);
+          this._onScroll();
+        }
+        disconnectedCallback(){
+          window.removeEventListener("scroll", this._ons);
+          window.removeEventListener("resize", this._ons);
+        }
+        _onScroll(){
+          if(this._tick) return;
+          this._tick = true;
+          var self = this;
+          requestAnimationFrame(function(){
+            try{
+              var r  = self.getBoundingClientRect();
+              var vh = window.innerHeight || 1;
+              var p  = Math.min(Math.max((vh - r.top) / vh, 0), 1);
+              p = Math.round(p * 1000) / 1000;
+
+              var clip = Math.max(self._clip - (self._clip * p), 0);
+
+              var scope = self.closest(".dmx-rv1") || document.documentElement;
+              var baseRadius = parseFloat(getComputedStyle(scope).getPropertyValue("--rv1-rmax")) || 0;
+              var rad = (clip <= 0.5) ? 0 : baseRadius;
+
+              var radiusPx = rad + "px";
+              var inset = "inset(" + clip + "% " + clip + "% " + clip + "% " + clip + "% round " + radiusPx + ")";
+              self._clipper.style.borderRadius = radiusPx;
+              self._clipper.style.clipPath = inset;
+              self._clipper.style.webkitClipPath = inset;
+
+              var sc = self._zoom - (self._zoom - 1) * p;
+              self._imgs.forEach(function(img){ img.style.transform = "scale(" + sc + ")"; });
+            }catch(e){}
+            self._tick = false;
+          });
+        }
+      }
+      try{ customElements.define("x-rv1", XRV1); }catch(e){}
+    }
+
+   
+  });
+ 
+  DM.boot("rv1");
+})();
+</script>

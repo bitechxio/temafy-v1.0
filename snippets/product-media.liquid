@@ -1,0 +1,210 @@
+{%- doc -%}
+  Renders a product media component.
+
+  @param {object} media - The product media object.
+  @param {boolean} [preview_image_only] - Renders only the preview image without controls.
+  @param {string} [widths] - Image widths for responsive images.
+  @param {string} [sizes] - Image sizes for responsive images.
+  @param {string} [loading] - The loading attribute for the image.
+  @param {object} [block] - The block object.
+  @param {object} [section] - The section object.
+  @param {object} [selected_product] - The currently selected product.
+  @param {boolean} [first_3d_model] - Indicates if this is the first 3D model.
+  @param {boolean} [is_main_product_media] - Indicates if this is the main product image.
+
+  @example
+  {% render 'product-media', media: media, preview_image_only: false, loading: 'lazy' %}
+{%- enddoc -%}
+
+{% liquid
+  assign widths = widths | default: '240, 352, 832, 1200, 1600, 1920, 2560, 3840'
+%}
+
+<div
+  class="product-media"
+  style="--ratio: {{ media.aspect_ratio }}"
+  data-media-id="{{ media.id }}"
+>
+  {% if block.settings.bf_badge %}
+    <div class="bluelight">
+      <svg role="presentation" focusable="false" class="bluelight-animate" width="96" height="96" viewBox="0 0 50.7 50.7">
+        <path xmlns="http://www.w3.org/2000/svg" fill="#000000" d="M24.9,1.1c.2-.3.7-.3,1,0l1.8,2.3c.2.3.6.3.8,0l2.3-1.8c.3-.2.8-.1.9.2l1.2,2.6c0,.4.4.5.7.4l2.6-1.2c.4-.2.8,0,.8.4l.5,2.8c0,.3.4.5.7.5l2.8-.5c.4,0,.7.2.7.6l-.2,2.8c0,.3.2.6.6.6l2.9.2c.4,0,.7.4.5.8l-.9,2.7c0,.3,0,.7.4.8l2.7.8c.4.1.5.6.3.9l-1.5,2.4c-.2.3,0,.7.2.8l2.5,1.5c.3.2.4.7,0,.9l-2,2c-.2.2-.2.6,0,.9l2,2c.3.3.2.7,0,.9l-2.5,1.5c-.3.2-.4.5-.2.8l1.5,2.4c.2.3,0,.8-.3.9l-2.7.8c-.3,0-.5.4-.4.8l.9,2.7c0,.4,0,.8-.5.8l-2.9.2c-.3,0-.6.3-.6.6l.2,2.8c0,.4-.3.7-.7.6l-2.8-.5c-.3,0-.6.2-.7.5l-.5,2.8c0,.8-.4,1-.7.8l-2.6-1.2c-.3,0-.7,0-.8.3l-1.2,2.6c-.2.4-.6.5-.9.2l-2.3-1.8c-.3-.2-.6-.2-.8,0l-1.8,2.3c-.2.3-.7.3-1,0l-1.8-2.3c-.2-.3-.6-.3-.8,0l-2.3,1.9c-.3.2-.8,0-.9-.2l-1.2-2.6c-.1-.3-.5-.4-.8-.3l-2.7,1.1c-.4.2-.8,0-.8-.4l-.5-2.8c-.1-.3-.4-.5-.7-.5l-2.8.5c-.4,0-.7-.2-.7-.6v-2.9c.1-.3,0-.6-.5-.6l-2.9-.2c-.4,0-.7-.4-.5-.8l.9-2.7c0-.3,0-.7-.4-.8l-2.7-.8c-.4,0-.5-.6-.3-.9l1.5-2.4c.2-.3,0-.7-.2-.8l-2.5-1.5c-.3-.2-.4-.7-.1-.9l2-2c.2-.2.2-.6,0-.9l-2-2c-.3-.3-.2-.7.1-.9l2.5-1.5c.3-.2.4-.5.2-.8l-1.5-2.4c-.2-.3,0-.8.3-.9l2.7-.8c.3-.3.5-.7.4-1l-.9-2.7c0-.4,0-.8.5-.8l2.9-.2c.4,0,.6-.3.6-.6l-.2-2.9c0-.4.3-.7.7-.6l2.8.5c.3,0,.6-.2.7-.5l.5-2.8c.1-.4.5-.6.8-.4l2.6,1.2c.3,0,.7,0,.8-.3l1.3-2.7c.2-.4.6-.5.9-.2l2.3,1.8c.3.2.6.2.8,0,0,0,1.9-2.3,1.9-2.3Z"></path>
+      </svg>
+      <div class="bluelight-content" style="text-align:center">
+        <p style="font-size: 10px">PROMO</p>
+        <p style="line-height: .8; font-size: 22px; font-weight: 600;">Black<br>Friday</p>
+      </div>
+    </div>
+  {% endif %}
+
+  {% liquid
+    assign high_res_url = media.preview_image | image_url: width: 3840
+    assign fetch_priority = 'auto'
+    if is_main_product_media
+      assign fetch_priority = 'high'
+    endif
+  %}
+  {{
+    media.preview_image
+    | image_url: width: 3840
+    | image_tag:
+      widths: widths,
+      alt: media.alt,
+      sizes: sizes,
+      loading: loading,
+      class: 'product-media__image',
+      transitionToProduct: settings.transition_to_main_product,
+      data_max_resolution: high_res_url,
+      fetchpriority: fetch_priority
+  }}
+
+  {% unless preview_image_only %}
+    {%- case media.media_type -%}
+      {% when 'model' %}
+        <product-model
+          class="product-model-wrapper"
+          data-media-id="{{ media.id }}"
+        >
+          <button
+            class="button deferred-media__poster-button button-unstyled"
+            ref="deferredMediaPlayButton"
+            on:click="/showDeferredMedia"
+          >
+            {{
+              media.preview_image
+              | image_url: width: 3840
+              | image_tag:
+                widths: widths,
+                alt: media.alt,
+                sizes: sizes,
+                loading: loading,
+                class: 'deferred-media__poster-image'
+            }}
+            <span class="deferred-media__poster-icon">
+              <span class="visually-hidden">{{ 'accessibility.play_model' | t }}</span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+                focusable="false"
+                class="icon icon-3d-model"
+                fill="none"
+                viewBox="0 0 18 21"
+              >
+                {% render 'icon', icon: '3d-model' %}
+              </svg>
+            </span>
+          </button>
+
+          <template>
+            {% # Should I be using media_tag here instead like on Dawn? 🤔 %}
+            {{ media | model_viewer_tag }}
+          </template>
+        </product-model>
+        <button
+          class="button button-secondary button-shopify-xr"
+          type="button"
+          data-shopify-xr
+          data-shopify-model3d-id="{{ media.id }}"
+          data-shopify-title="{{ selected_product.title | escape }}"
+          data-shopify-xr-hidden
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            focusable="false"
+            class="icon icon-3d-model"
+            fill="none"
+            viewBox="0 0 18 21"
+          >
+            {% render 'icon', icon: '3d-model' %}
+          </svg>
+          {{ 'actions.view_in_your_space' | t }}
+        </button>
+
+        {%- if first_3d_model -%}
+          <script
+            type="application/json"
+            id="ProductModelJSON-{{ selected_product.id }}"
+          >
+            {{ selected_product.media | where: 'media_type', 'model' | json }}
+          </script>
+        {%- endif -%}
+      {% when 'video', 'external_video' %}
+        {%- render 'video',
+          video: media,
+          video_loop: block.settings.video_loop,
+          widths: widths,
+          sizes: sizes,
+          loading: loading,
+          disable_controls: true,
+          section_id: section.id
+        -%}
+    {% endcase %}
+  {% endunless %}
+</div>
+
+{% stylesheet %}
+  .product-media {
+    aspect-ratio: var(--gallery-aspect-ratio, var(--ratio));
+    min-height: 0;
+    min-width: 0;
+  }
+
+  @media screen and (min-width: 750px) {
+    .media-gallery--carousel slideshow-container,
+    .media-gallery--grid .product-media > * {
+      border-radius: var(--media-radius, 0);
+      overflow: hidden;
+    }
+
+    .product-information:not(.product-information--media-right)
+      .media-gallery--carousel.media-gallery--extend
+      slideshow-container {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .product-information.product-information--media-right
+      .media-gallery--carousel.media-gallery--extend
+      slideshow-container {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .product-information:not(.product-information--media-right) {
+      .media-gallery--grid.media-gallery--extend:not(.media-gallery--two-column) .product-media > *,
+      .media-gallery--grid.media-gallery--extend.media-gallery--two-column:not(.media-gallery--large-first-image)
+        .product-media-container:nth-of-type(odd)
+        .product-media
+        > *,
+      .media-gallery--grid.media-gallery--extend.media-gallery--two-column.media-gallery--large-first-image
+        .product-media-container:is(:first-of-type, :nth-of-type(even))
+        .product-media
+        > * {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+      }
+    }
+
+   
+    .product-information.product-information--media-right {
+      .media-gallery--grid.media-gallery--extend:not(.media-gallery--two-column) .product-media > *,
+      .media-gallery--grid.media-gallery--extend.media-gallery--two-column:not(.media-gallery--large-first-image)
+        .product-media-container:nth-of-type(even)
+        .product-media
+        > *,
+      .media-gallery--grid.media-gallery--extend.media-gallery--two-column.media-gallery--large-first-image
+        .product-media-container:is(:first-of-type, :nth-of-type(odd))
+        .product-media
+        > * {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+    }
+  }
+
+  ::view-transition-old(gallery-item),
+  ::view-transition-new(gallery-item) {
+    animation-duration: 0ms;
+  }
+{% endstylesheet %}

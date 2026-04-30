@@ -1,0 +1,74 @@
+{%- liquid
+  assign bs = block.settings
+-%}
+
+<div
+  class="info-cards info-cards--grid spacing-style"
+  style="{% render 'spacing-style', settings: bs %}"
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .info-cards {
+    width: 100%;
+  }
+  .info-cards--grid {
+    display: grid;
+    gap: var(--gap-md);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 750px){
+    .info-cards--grid {
+      grid-template-columns: repeat(2, minmax(0,1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cartão de Informações",
+  "tag": null,
+  "blocks": [
+    { "type": "_info-card" }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.padding"
+    },
+    { "type": "range", "id": "padding-block-start", "label": "t:settings.top", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end",   "label": "t:settings.bottom", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-inline-start","label": "t:settings.left", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-inline-end",  "label": "t:settings.right","min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 }
+  ],
+  "presets": [
+    {
+      "name": "Cartão de Informações",
+      "category": "t:categories.product",
+      "blocks": {
+        "card_1": {
+          "type": "_info-card",
+          "settings": {
+            "color_scheme": "scheme-2",
+            "icon": "info",
+            "title": "Envio rápido",
+            "text": "<p>Pedidos enviados em até 24h úteis.</p>"
+          }
+        },
+        "card_2": {
+          "type": "_info-card",
+          "settings": {
+            "color_scheme": "scheme-3",
+            "icon": "shield",
+            "title": "Compra segura",
+            "text": "<p>Site protegido e pagamento seguro.</p>"
+          }
+        }
+      },
+      "block_order": ["card_1", "card_2"]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,78 @@
+<style data-dm-part="twi" data-v="1">
+#dmx-twi-{{ section_id }} { display: var(--dm-bundle-twi, grid); }
+
+.dmx-twi { position: relative; }
+.dmx-twi .twi { display: grid; gap: 24px; }
+
+.dmx-twi .align--left   { text-align: left;   justify-items: start; }
+.dmx-twi .align--center { text-align: center; justify-items: center; }
+.dmx-twi .align--right  { text-align: right;  justify-items: end; }
+
+.dmx-twi .twi__list { display: grid; gap: 40px; }
+
+.dmx-twi .twi__list:not(.twi__list--scroll) {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.dmx-twi .twi__list--scroll{
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  grid-template-columns: unset;
+  overflow-x:auto; overflow-y:hidden;
+  scroll-snap-type:x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.dmx-twi .twi__list--scroll::-webkit-scrollbar{ display:none }
+.dmx-twi .twi__list--scroll .twi__item{ scroll-snap-align:center; }
+
+@media (min-width:1000px){
+  .dmx-twi .twi__list--scroll{
+    overflow:visible;
+    grid-auto-flow: initial;
+    grid-auto-columns: initial;
+    scroll-snap-type:none;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .dmx-twi .twi__dots{ display:none!important; }
+}
+
+.dmx-twi .twi__dots{ display:flex; gap:10px; justify-content:center; margin-top:10px; }
+.dmx-twi .twi__dot{
+  width:6px; height:6px; border-radius:999px;
+  opacity:.2; border:0; padding:0; transition: opacity .2s ease;
+}
+.dmx-twi .twi__dot[aria-current="true"]{ opacity:1 }
+.dmx-twi .twi__dot:focus-visible{ outline: none; box-shadow: 0 0 0 2px rgba(0,0,0,.15) }
+
+.dmx-twi .sr-only{
+  position:absolute !important; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+
+@media (max-width: 749px) {
+  .dmx-twi .twi__list.twi__list--stack { grid-template-columns: 1fr; }
+}
+
+.dmx-twi .twi__item {
+  display: grid;
+  justify-items: inherit;
+  text-align: inherit;
+  align-content: start;
+}
+
+.dmx-twi .twi__icon {
+  width: var(--twi-icon-size);
+  height: var(--twi-icon-size);
+  display: grid;
+  place-items: center;
+  justify-self: inherit;
+  line-height: 1;
+}
+
+.dmx-twi .twi__icon-media {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+</style>

@@ -1,0 +1,417 @@
+{%- assign quick_purchase_id = 'qp-' | append: section.id | append: '-' | append: block.id -%}
+{%- assign sel_variant = product.selected_or_first_available_variant -%}
+{%- assign sel_image = sel_variant.featured_media | default: product.featured_media -%}
+{%- assign sel_variant_url = product.url | append: '?variant=' | append: sel_variant.id -%}
+
+{%- liquid
+  assign qp_variant = product.selected_or_first_available_variant
+  assign qp_inventory_quantity = qp_variant.inventory_quantity
+  assign qp_inventory_policy = qp_variant.inventory_policy
+  assign qp_inventory_managed = false
+
+  if qp_variant.inventory_management == 'shopify'
+    assign qp_inventory_managed = true
+  endif
+
+  assign qp_quantity_rule_soldout = false
+  if qp_variant.quantity_rule.min > qp_variant.inventory_quantity and qp_inventory_managed and qp_inventory_policy == 'deny'
+    assign qp_quantity_rule_soldout = true
+  endif
+
+  if qp_inventory_managed
+    if qp_inventory_quantity <= 0 and qp_inventory_policy == 'deny' or qp_quantity_rule_soldout
+      assign qp_can_add_to_cart = false
+      assign qp_add_to_cart_text_base = 'products.product.sold_out' | t
+    else
+      assign qp_can_add_to_cart = true
+      assign qp_add_to_cart_text_base = 'products.product.add_to_cart' | t
+    endif
+  else
+    if product.selected_or_first_available_variant != null
+      assign qp_can_add_to_cart = true
+      assign qp_add_to_cart_text_base = 'products.product.add_to_cart' | t
+    else
+      assign qp_can_add_to_cart = false
+      assign qp_add_to_cart_text_base = 'products.product.unavailable' | t
+    endif
+  endif
+-%}
+
+<div id="{{ quick_purchase_id }}" class="dm-quick-purchase__base is-hidden" role="region" aria-label="Compra rápida">
+    <div class="dm-quick-purchase">
+    {%- assign product_form_id = 'QuickPurchase-ProductForm-' | append: section.id | append: '-' | append: block.id -%}
+        <product-form-component
+            style="width: 100%; max-width: 1280px; margin: auto;"
+            data-section-id="{{ section.id }}"
+            data-product-id="{{ product.id }}"
+            data-product-url="{{ product.url }}"
+            data-quantity-default="{% if product.selected_or_first_available_variant.quantity_rule.min %}{{ product.selected_or_first_available_variant.quantity_rule.min }}{% else %}1{% endif %}"
+        >
+        <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true"></div>
+
+        {%- form 'product', product, id: product_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form', class: 'dm-quick-purchase__form' -%}
+          <!-- Produto (thumb, título, preço) -->
+          <div class="dm-quick-purchase__left">
+            <a href="{{ sel_variant_url }}" class="dm-quick-purchase__thumb-link" data-quick-purchase-link aria-label="{{ product.title | escape }}">
+              <div class="dm-quick-purchase__thumb">
+                  {%- if sel_image -%}
+                  {{ sel_image | image_url: width: 120 | image_tag: widths: '60,90,120', sizes: '60px', loading: 'lazy', class: 'dm-quick-purchase__thumb-img' }}
+                  {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'dm-quick-purchase__thumb-ph' }}
+                  {%- endif -%}
+              </div>
+            </a>
+            <div class="dm-quick-purchase__info">
+                <a href="{{ sel_variant_url }}" class="dm-quick-purchase__title" data-quick-purchase-link>{{ product.title | escape }}</a>
+                <div class="dm-quick-purchase__price" data-price>{{ sel_variant.price | money }}</div>
+            </div>
+          </div>
+
+          <div class="dm-quick-purchase__right">
+
+            <input type="hidden" name="id" ref="variantId" value="{{ sel_variant.id }}">
+            <input type="hidden" name="return_to" value="/cart">
+
+            <div class="product-form-buttons" style="flex-direction: row; flex-wrap: nowrap;">
+              <div class="product-form-quantity">
+                {% render 'quantity-selector',
+                  product: product,
+                  min: product.selected_or_first_available_variant.quantity_rule.min | default: 1,
+                  class: 'dm-quick-purchase__quantity',
+                  can_update_quantity: true,
+                  block: block
+                %}
+              </div>
+              <button class="button dm-quick-purchase__buy" type="submit" data-button-link="{{ sel_variant_url }}">
+                <span class="add-to-cart-text">
+                  <span class="svg-wrapper add-to-cart-icon">
+                    {{- 'icon-add-to-cart.svg' | inline_asset_content -}}
+                  </span>
+                  Comprar
+                </span>
+              </button>
+            </div>
+          </div>
+        {%- endform -%}
+        </product-form-component>
+    </div>
+
+<script>
+(function(){
+  const root = document.getElementById({{ quick_purchase_id | json }});
+  if (!root) return;
+  const variants = {{ product.variants | json }};
+  const moneyFormat = {{ shop.money_format | json }};
+  const productUrl = {{ product.url | json }};
+  const productId = {{ product.id | json }};
+  const fallbackVariantId = {{ sel_variant.id | json }};
+
+  /* ============================== SYNC COM PICKER PRINCIPAL ============================== */
+  const quickVariantInput = root.querySelector('input[ref="variantId"]');
+  const quickAtcButton    = root.querySelector('.dm-quick-purchase__buy');
+  const quickImage        = root.querySelector('.dm-quick-purchase__thumb-img');
+  const quickLinks        = root.querySelectorAll('[data-quick-purchase-link]');
+  const quickButtonLink   = root.querySelector('.dm-quick-purchase__buy');
+  const quickForm         = root.querySelector('product-form-component');
+
+  const mainProductForm = Array.from(document.querySelectorAll('product-form-component[data-product-id]'))
+    .find((form) => !root.contains(form) && String(form.dataset.productId) === String(productId));
+
+  const mainVariantInput =
+    mainProductForm?.querySelector('input[ref="variantId"]') ||
+    Array.from(document.querySelectorAll('input[ref="variantId"]')).find((input) => input && !root.contains(input));
+
+  const mainAtcButton =
+    mainProductForm?.querySelector('[ref="addToCartButton"], .add-to-cart-button, button[type="submit"]') ||
+    Array.from(document.querySelectorAll('.add-to-cart-button')).find((button) => button && !root.contains(button));
+
+  const priceTargets = [root.querySelector('[data-price]'), root.querySelector('[data-btn-price]')];
+
+  function getVariantUrl(variantId){
+    if (!variantId) return productUrl;
+    const separator = productUrl.includes('?') ? '&' : '?';
+    return `${productUrl}${separator}variant=${variantId}`;
+  }
+
+  function formatMoney(cents){
+    if (window.Shopify && typeof window.Shopify.formatMoney === 'function') {
+      return window.Shopify.formatMoney(cents, moneyFormat);
+    }
+    const value = Number(cents || 0) / 100;
+    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function getSizedImageUrl(rawUrl){
+    if (!rawUrl) return '';
+    try {
+      const parsed = new URL(rawUrl, window.location.origin);
+      parsed.searchParams.set('width', '120');
+      return parsed.toString();
+    } catch (error) {
+      return rawUrl;
+    }
+  }
+
+  function updateQuickPurchaseData(variantId){
+    const variant = variants.find((item) => String(item.id) === String(variantId)) || variants[0];
+    if (!variant) return;
+
+    const variantUrl = getVariantUrl(variant.id);
+    const variantPrice = formatMoney(variant.price);
+    const variantImage =
+      variant?.featured_media?.preview_image?.src ||
+      variant?.featured_image?.src ||
+      '';
+
+    priceTargets.forEach((target) => {
+      if (target) target.textContent = variantPrice;
+    });
+
+    quickLinks.forEach((link) => {
+      link.setAttribute('href', variantUrl);
+    });
+
+    if (quickButtonLink) {
+      quickButtonLink.setAttribute('data-button-link', variantUrl);
+    }
+
+    if (quickForm) {
+      quickForm.setAttribute('data-product-url', variantUrl);
+    }
+
+    if (quickImage && variantImage) {
+      quickImage.src = getSizedImageUrl(variantImage);
+      quickImage.removeAttribute('srcset');
+    }
+  }
+
+  function syncFromMain(){
+    if (mainVariantInput && quickVariantInput) {
+      quickVariantInput.value = mainVariantInput.value;
+    }
+    if (mainAtcButton && quickAtcButton) {
+      const disabled = !!mainAtcButton.disabled || mainAtcButton.getAttribute('aria-disabled') === 'true';
+      quickAtcButton.disabled = disabled;
+      quickAtcButton.setAttribute('aria-disabled', String(disabled));
+    }
+
+    const currentVariantId = (quickVariantInput && quickVariantInput.value) || fallbackVariantId;
+    updateQuickPurchaseData(currentVariantId);
+  }
+
+  function getVariantIdFromEvent(event){
+    const detail = event?.detail || {};
+    if (detail?.resource?.id) return detail.resource.id;
+    if (detail?.variant?.id) return detail.variant.id;
+    if (detail?.product?.selectedVariant?.id) return detail.product.selectedVariant.id;
+    if (detail?.data?.variant?.id) return detail.data.variant.id;
+    if (detail?.data?.newProduct?.selectedVariant?.id) return detail.data.newProduct.selectedVariant.id;
+    return null;
+  }
+
+  function syncFromVariantEvent(event){
+    const variantId = getVariantIdFromEvent(event);
+    const isVariantFromCurrentProduct = variantId && variants.some((variant) => String(variant.id) === String(variantId));
+
+    if (isVariantFromCurrentProduct && quickVariantInput) {
+      quickVariantInput.value = String(variantId);
+    }
+    syncFromMain();
+  }
+
+  if (mainVariantInput) {
+    ['change','input'].forEach(evt => mainVariantInput.addEventListener(evt, syncFromMain));
+    new MutationObserver(syncFromMain).observe(mainVariantInput, { attributes: true, attributeFilter: ['value'] });
+  }
+  if (mainAtcButton) {
+    new MutationObserver(syncFromMain).observe(mainAtcButton, { attributes: true, attributeFilter: ['disabled','aria-disabled','class'] });
+  }
+
+  // Captura trocas de variante disparadas por JS do tema (sem change/input no input hidden)
+  ['variant:update', 'variant:change', 'shopify:variant:change', 'theme:variant:update', 'product:variant-update']
+    .forEach((eventName) => document.addEventListener(eventName, syncFromVariantEvent, true));
+
+  // Fallback sem polling: observa mudanças estruturais/atributos no form principal
+  if (mainProductForm) {
+    new MutationObserver(syncFromMain).observe(mainProductForm, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['value', 'checked', 'selected', 'disabled', 'aria-disabled'],
+    });
+  }
+
+  syncFromMain();
+
+  /* ============================== VISIBILIDADE: SCROLL (sem footer) ============================== */
+  const SHOW_AFTER_PX = 480;
+
+  function setHidden(hidden){
+    if (hidden) {
+      root.classList.add('is-hidden');
+      root.setAttribute('aria-hidden','true');
+    } else {
+      root.classList.remove('is-hidden');
+      root.setAttribute('aria-hidden','false');
+    }
+  }
+
+  // ⚠️ declare antes de qualquer chamada a rafUpdate()
+  let ticking = false;
+
+  function nearBottomFallback(){
+    const doc = document.documentElement;
+    return (window.scrollY + window.innerHeight) >= (doc.scrollHeight - 2);
+  }
+
+  function updateVisibility(){
+    const scrolled = window.scrollY || 0;
+    const atThreshold = scrolled >= SHOW_AFTER_PX;
+    const nearBottom = nearBottomFallback();
+    const shouldShow = atThreshold && !nearBottom;
+    setHidden(!shouldShow);
+  }
+
+  function rafUpdate(){
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      updateVisibility();
+      ticking = false;
+    });
+  }
+
+  function setupObservers(){
+    window.addEventListener('scroll', rafUpdate, { passive: true });
+    window.addEventListener('resize', rafUpdate);
+    window.addEventListener('load', rafUpdate);
+    rafUpdate();
+  }
+
+  // chama só depois das declarações acima
+  setupObservers();
+})();
+</script>
+
+</div>
+
+<style>
+.dm-quick-purchase__quantity {
+  height: 48px;
+}
+
+.dm-quick-purchase__buy {
+  position: relative;
+  height: 48px;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.dm-quick-purchase__base{
+  position: fixed;
+  top: calc(var(--header-height) - 2px);
+
+  pointer-events: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.dm-quick-purchase__base.is-hidden{
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+}
+
+.dm-quick-purchase{
+    width: 100%;
+    margin: auto;
+    border: solid rgba(var(--color-foreground-rgb) / .1);
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-width: 0;
+    border-right-width: 0;
+    background: var(--color-background);
+    display: flex;
+    padding: 14px 40px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.dm-quick-purchase__form{
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%
+}
+.dm-quick-purchase__left{display:flex;align-items:center;gap:12px;min-width:0}
+.dm-quick-purchase__thumb-link{display:block;color:inherit;text-decoration:none}
+.dm-quick-purchase__thumb{
+    width: 56px;
+    min-width: 56px;
+    height: 56px;
+    min-height: 56px;
+    border-radius: calc(var(--rounded-layout) - 4px);
+    overflow: hidden;
+    flex: 0 0 40px;
+    background: #fff
+}
+.dm-quick-purchase__thumb-img{width:100%;height:100%;object-fit:cover}
+.dm-quick-purchase__thumb-ph{width:40px;height:40px;display:block}
+.dm-quick-purchase__info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dm-quick-purchase__title{font-weight:600;line-height:1.2;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:42vw;text-decoration:none;color:inherit}
+.dm-quick-purchase__price{opacity:.85}
+
+.dm-quick-purchase__right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.dm-quick-purchase__opt-label{opacity:.85;font-size:.95rem}
+
+.dm-quick-purchase__qty{display:flex;align-items:center;border:1px solid rgba(0,0,0,.1);border-radius:999px;height:40px}
+.dm-quick-purchase__qty-btn{border:0;background:#fff;width:38px;height:38px;border-radius:999px;font-size:18px;line-height:1;cursor:pointer}
+.dm-quick-purchase__qty-input{border:0;width:48px;text-align:center;height:38px;background:transparent;font:inherit}
+
+@media (max-width: 749px){
+    .dm-quick-purchase__title {
+        max-width: 48vw
+    }
+    .dm-quick-purchase {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px;
+    }
+    .product-form-quantity {
+        display: none;
+    }
+    .dm-quick-purchase__right {
+        width: max-content;
+    }
+    .product-form-buttons {
+        width: 100%;
+    }
+    .dm-quick-purchase__thumb{
+        width: 48px;
+        min-width: 48px;
+        height: 48px;
+        min-height: 48px;
+    }
+    .dm-quick-purchase__base {
+        padding: 0;
+    }
+    .dm-quick-purchase {
+        border-radius: 0;
+    }
+
+    .dm-quick-purchase__form {
+      flex-direction: row;
+      flex-wrap: nowrap;
+    }
+    .dm-quick-purchase__buy {
+      padding-inline: var(--padding-md);
+    }
+}
+</style>

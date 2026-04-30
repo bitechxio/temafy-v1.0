@@ -1,0 +1,106 @@
+<div
+  id="personalizacao-wrapper"
+  class="forced-hide"
+  style="margin-top: -12px;"
+>
+  {% for i in (1..3) %}
+    {% assign label_key = "label_" | append: i %}
+    {% assign placeholder_key = "placeholder_" | append: i %}
+
+    {% if block.settings[label_key] != blank %}
+      <div class="personalizacao-field">
+        <label class="personalizacao-label">
+          {{ block.settings[label_key] }}
+        </label>
+        <input
+          type="text"
+          class="email-signup__input email-signup__input--all paragraph"
+          data-personalizacao-input
+          data-property-name="{{ block.settings[label_key] }}"
+          placeholder="{{ block.settings[placeholder_key] }}"
+          autocomplete="off"
+        >
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<style>
+.forced-hide {
+  display: none !important;
+}
+
+.personalizacao-field {
+  margin-bottom: 10px;
+}
+
+.personalizacao-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  opacity: 0.85;
+}
+</style>
+{% schema %}
+{
+  "name": "Campos de personalização",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Crie no produto a variante chamada 'Personalização' com as opções 'Sim' e 'Não'. Quando 'Sim' estiver selecionado, os campos abaixo aparecerão."
+    },
+    {
+      "type": "paragraph",
+      "content": "Para desabilitar um campo, apenas apague todo seu conteúdo."
+    },
+
+    {
+      "type": "text",
+      "id": "label_1",
+      "label": "Título do campo 1",
+      "default": "Nome"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_1",
+      "label": "Placeholder campo 1",
+      "default": "Digite o nome"
+    },
+
+    {
+      "type": "text",
+      "id": "label_2",
+      "label": "Título do campo 2",
+      "default": "Frase"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_2",
+      "label": "Placeholder campo 2",
+      "default": "Digite a frase"
+    },
+
+    {
+      "type": "text",
+      "id": "label_3",
+      "label": "Título do campo 3",
+      "default": "Frase"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_3",
+      "label": "Placeholder campo 3",
+      "default": "Digite a frase"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Campos de personalização",
+      "category": "Produto"
+    }
+  ]
+}
+{% endschema %}
+

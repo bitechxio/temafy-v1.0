@@ -1,0 +1,255 @@
+{%- liquid
+  assign slide_count = section.blocks.size
+-%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<section
+  class="
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    section-reviews
+    spacing-style
+  "
+  id="reviews-{{ section.id }}"
+  data-section-type="reviews-slider"
+  data-section-id="{{ section.id }}"
+  style="
+    {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+    {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+    --reviews-star-color: {{ section.settings.star_color | default: 'currentColor' }};
+    --reviews-quote-max: {{ section.settings.quote_max_width }}px;
+    --reviews-nav-size: 44px;
+  "
+  aria-roledescription="carousel"
+  aria-label="Depoimentos"
+  data-autoplay="{{ section.settings.autoplay }}"
+  data-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
+>
+
+  <div class="reviews">
+    <div class="reviews__viewport" data-viewport style="overflow:hidden;width:100%;">
+      <div class="reviews__track" data-track style="transform: translateX(0);display:flex;width:100%;will-change:transform;transition:transform .45s ease;">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'review' -%}
+            <article
+              class="prose"
+              data-slide
+              role="group"
+              aria-roledescription="slide"
+              aria-label="{{ forloop.index }} de {{ slide_count }}"
+              style="flex:0 0 100%;max-width:100%;"
+              {{ block.shopify_attributes }}
+            >
+              <div class="reviews__stars align--{{ section.settings.alignment | default: 'center' }}" aria-hidden="true" style="color: var(--reviews-star-color);">
+                {%- assign rating = block.settings.rating | default: 5 -%}
+                {%- for i in (1..5) -%}
+                  <span class="star">
+                    {% if i <= rating %}
+                        <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="25px" width="25px" xmlns="http://www.w3.org/2000/svg"><path d="M256 372.686L380.83 448l-33.021-142.066L458 210.409l-145.267-12.475L256 64l-56.743 133.934L54 210.409l110.192 95.525L131.161 448z"></path></svg>
+                    {% else %}
+                        <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 512 512" height="25px" width="25px" style="opacity: .25" xmlns="http://www.w3.org/2000/svg"><path d="M256 372.686L380.83 448l-33.021-142.066L458 210.409l-145.267-12.475L256 64l-56.743 133.934L54 210.409l110.192 95.525L131.161 448z"></path></svg>
+                    {% endif %}
+                  </span>
+                {%- endfor -%}
+              </div>
+
+            <div class="reviews__quote reviews__quote-text">
+              {%- if section.settings.show_big_quote -%}
+                  <p class="reviews__quote-mark" aria-hidden="true">“</p>
+              {%- endif -%}
+              <p class="reviews__quote-text {{ block.settings.type_preset }} align--{{ section.settings.alignment }}">
+                  {{ block.settings.text }}
+              </p>
+            </div>
+
+            {%- assign author_line = '' -%}
+            {%- if block.settings.author != blank -%}
+            {%- assign author_line = block.settings.author -%}
+            {%- endif -%}
+            {%- if author_line != '' -%}
+                <p class="reviews__author align--{{ section.settings.alignment }}">{{ author_line | raw }}</p>
+            {%- endif -%}
+
+            </article>
+          {%- endif -%}
+        {%- endfor -%}
+
+      </div>
+    </div>
+
+    {%- if slide_count > 1 -%}
+    <div class="reviews__controls">
+        {% render 'slideshow-controls',
+        style: 'dots',
+        item_count: slide_count,
+        show_arrows: true,
+        arrows_on_media: false,
+        controls_on_media: false,
+        pagination_position: 'center',
+        icon_style: section.settings.icons_style,
+        shape: section.settings.icons_shape,
+        class: 'reviews__slideshow-controls'
+        %}
+    </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Imprensa",
+  "disabled_on": { "groups": ["header"] },
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Largura",
+      "options": [
+        { "value": "page-width", "label": "Página" },
+        { "value": "full-width", "label": "Tela inteira" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alinhamento do conteúdo",
+      "options": [
+        { "value": "left",   "label": "Esquerda" },
+        { "value": "center", "label": "Centro" },
+        { "value": "right",  "label": "Direita" }
+      ],
+      "default": "center"
+    },
+
+
+    { "type": "header", "content": "Conteúdo" },
+    {
+      "type": "checkbox",
+      "id": "show_big_quote",
+      "label": "Mostrar aspas grandes de abertura",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "quote_max_width",
+      "label": "Largura máxima do texto",
+      "min": 100, "max": 1000, "step": 10,
+      "unit": "px",
+      "default": 800
+    },
+
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Esquema de cores",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Cor das estrelas",
+    },
+
+    { "type": "header", "content": "Comportamento" },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Troca automática",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "Intervalo (segundos)",
+      "min": 3, "max": 12, "step": 1,
+      "default": 5
+    },
+
+    { "type": "header", "content": "Navegação" },
+    {
+    "type": "select",
+    "id": "icons_style",
+    "label": "Ícone das setas",
+    "options": [
+        { "value": "arrow", "label": "Seta" },
+        { "value": "chevron", "label": "Chevron" },
+        { "value": "arrows_large", "label": "Seta (grande)" },
+        { "value": "chevron_large", "label": "Chevron (grande)" }
+    ],
+    "default": "arrow"
+    },
+    {
+    "type": "select",
+    "id": "icons_shape",
+    "label": "Fundo do ícone",
+    "options": [
+        { "value": "none", "label": "Nenhum" },
+        { "value": "circle", "label": "Círculo" },
+        { "value": "square", "label": "Quadrado" }
+    ],
+    "default": "circle"
+    },
+    
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Depoimento",
+      "settings": [
+        { "type": "range", "id": "rating", "label": "Estrelas", "min": 1, "max": 5, "step": 1, "default": 5 },
+
+        {
+          "type": "text", "id": "text", "label": "Texto",
+          "default": "A pantalona mais confortável e elegante que já usei. O ajuste é perfeito e a versatilidade é surpreendente."
+        },
+
+        { "type": "header", "content": "Tipografia" },
+        { "type": "select", "id": "type_preset", "label": "Predefinição",
+            "options": [
+            { "value": "paragraph", "label": "Parágrafo" },
+            { "value": "h1", "label": "Título 1" },
+            { "value": "h2", "label": "Título 2" },
+            { "value": "h3", "label": "Título 3" },
+            { "value": "h4", "label": "Título 4" },
+            { "value": "h5", "label": "Título 5" },
+            { "value": "h6", "label": "Título 6" }
+            ],
+            "default": "h2"
+        },
+
+        { "type": "text", "id": "author", "label": "Autor", "default": "Mariana, São Paulo" },
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Imprensa",
+      "category": "História",
+      "blocks": [
+        { "type": "review" },
+        { "type": "review" },
+        { "type": "review" }
+      ]
+    }
+  ]
+}
+{% endschema %}

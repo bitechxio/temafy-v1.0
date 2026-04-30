@@ -1,0 +1,78 @@
+<style>
+  .section-before-after { position: relative; }
+  .section-before-after.has-bg { background-repeat:no-repeat; }
+  .ba-overlay {
+    position:absolute; inset:0; background:currentColor; opacity:.12; pointer-events:none;
+  }
+  .ba-inner {
+    display: flex;
+    gap: var(--lacuna-lg);
+    align-items: var(--layout-align);
+    justify-content: var(--layout-justify);
+    flex-direction: var(--layout-dir-mobile);
+    border: var(--section-border);
+    overflow: hidden;
+  }
+  @media (min-width: 750px){
+    .ba-inner { flex-direction: var(--layout-dir-desktop); }
+  }
+
+  .before-after-image-wrapper {
+    position: relative;
+    user-select: none;
+    overflow: hidden;
+  }
+  .before-after-image { width: 100%; display: block; }
+  .before-after-image--cover { height: 100%; object-fit: cover; object-position: center; }
+  .before-after-image-relative { position: relative; }
+  .before-after-image-text { position: absolute; }
+  .filter-invert { filter: invert(1); }
+  .bg-text { background: white; }
+  .placeholder { background: rgb(26 26 26 / .3); fill: rgb(26 26 26 / .7); color: rgb(26 26 26 / .7); }
+  .before-after__cursor {
+    height: 100%;
+    width: max-content;
+    touch-action: none;
+    transform: translate(calc(var(--transform-logical-flip,1) * -50% + var(--clip-path-offset, 0px)),-50%);
+    cursor: grab;
+    filter: drop-shadow(0 1px 2px #0000001a) drop-shadow(0 1px 1px #0000000f);
+    will-change: transform;
+    place-items: center;
+    display: grid;
+    position: relative;
+    top: 50%;
+    left: var(--before-after-initial-drag-position, 0px);
+  }
+  .before-after__cursor:before {
+    content: '';
+    height: 100%;
+    width: 2px;
+    background: var(--background);
+    z-index: -1;
+    position: absolute;
+  }
+
+  .section-{{ section.id }} .before-after__cursor {
+                height: 100%;
+                width: max-content;
+                touch-action: none;
+                --transform-logical-flip: 1;
+                transform: translate(calc(var(--transform-logical-flip) * -50% + var(--clip-path-offset, 0px)),-50%);
+                cursor: grab;
+                filter: drop-shadow(0 1px 2px #0000001a) drop-shadow(0 1px 1px #0000000f);
+                will-change: transform;
+                place-items: center;
+                display: grid;
+                position: relative;
+                top: 50%;
+                left: var(--before-after-initial-drag-position, 0px);
+              }
+              .section-{{ section.id }} .before-after__cursor:before {
+                content: '';
+                height: 100%;
+                width: 2px;
+                background: var(--background);
+                z-index: -1;
+                position: absolute;
+              }
+</style>

@@ -1,0 +1,259 @@
+{%- doc -%}
+
+  @param {object} product - The product object
+  @param {object} children - The children of the product card
+  @param {object} [block] - The block object
+  @param {number} [product_card_gap] - The gap between the product card children (overrides block settings)
+{%- enddoc -%}
+
+{% assign block_settings = block.settings %}
+
+{% style %}
+  {% if request.visual_preview_mode %}
+    product-card-link {
+      width: 100%;
+      min-width: 250px;
+    }
+  {% endif %}
+{% endstyle %}
+
+{% liquid
+  assign has_quick_add = false
+  if settings.quick_add and product.available
+    assign has_quick_add = true
+  endif
+
+  assign has_mobile_quick_add = false
+  if has_quick_add and settings.mobile_quick_add
+    assign has_mobile_quick_add = true
+  endif
+
+  assign product_card_id = 'product-card-link-' | append: block.id | append: '-' | append: product.id
+  assign product_card_gap_value = product_card_gap | default: block_settings.product_card_gap
+
+  assign variant_to_link = product.selected_or_first_available_variant
+  assign combined_listing_count = product.options_with_values | map: 'values' | map: 'product_url' | compact | size
+  assign no_swatch_selected = null
+
+  unless combined_listing_count > 0
+    if product.featured_media
+      assign found_variant = false
+
+      for variant in product.variants
+        if variant.featured_media.id == product.featured_media.id
+          assign variant_to_link = variant
+          assign found_variant = true
+          break
+        endif
+      endfor
+
+      unless found_variant
+        for option in product.options_with_values
+          assign swatch_count = option.values | map: 'swatch' | compact | size
+          if swatch_count > 1
+            assign no_swatch_selected = true
+            break
+          endif
+        endfor
+      endunless
+    endif
+  endunless
+
+  if settings.transition_to_main_product
+    assign featured_image = variant_to_link.featured_image
+    if featured_image == blank
+      assign featured_image = product.featured_media.preview_image
+    endif
+
+    if featured_image != blank
+      assign featured_media_url = featured_image | image_url: width: 500
+    endif
+  endif
+
+  assign onboarding = false
+  if product.id == empty
+    assign onboarding = true
+  endif
+%}
+
+{%- if settings.transition_to_main_product -%}
+  <product-card-link
+    data-product-id="{{ product.id }}"
+    data-featured-media-url="{{ featured_media_url }}"
+    data-product-transition="{{ settings.transition_to_main_product }}"
+  >
+{%- endif -%}
+<product-card
+  class="product-card"
+  data-product-id="{{ product.id }}"
+  data-product-variants-size="{{ product.variants.size }}"
+  id="product-card-{{ block.id }}"
+  data-product-transition="{{ settings.transition_to_main_product }}"
+  {{ block.shopify_attributes }}
+  {% if no_swatch_selected %}
+    data-no-swatch-selected="true"
+  {% endif %}
+>
+  <a
+    id="{{ product_card_id | md5 }}"
+    {% unless onboarding %}
+      href="{{ variant_to_link.url }}"
+    {% endunless %}
+    class="product-card__link"
+    ref="productCardLink"
+  >
+    <span class="visually-hidden">
+      {{ product.title }}
+    </span>
+  </a>
+  <div
+    class="
+      product-card__content
+      layout-panel-flex
+      layout-panel-flex--column
+      product-grid__card
+      spacing-style
+      border-style
+      gap-style
+      {% if block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}
+    "
+    style="
+      {% render 'border-override', settings: block_settings %}
+      {% render 'layout-panel-style', settings: block_settings %}
+      {% render 'spacing-style', settings: block_settings %}
+      {% render 'gap-style', value: product_card_gap_value, name: 'product-card-gap' %}
+      --quick-add-display: {% if has_quick_add %}flex{% else %}none{% endif %};
+      --quick-add-mobile-display: {% if has_mobile_quick_add %}flex{% else %}none{% endif %};
+      {% if block_settings.padding-inline-start > 0 %}--zoom-out-padding-inline-start: min(var(--padding-xs), {{ block_settings.padding-inline-start | times: 0.7}}px);{% endif %}
+      {% if block_settings.padding-inline-end > 0 %}--zoom-out-padding-inline-end: min(var(--padding-xs), {{ block_settings.padding-inline-end | times: 0.7}}px);{% endif %}
+      {% if block_settings.padding-block-start > 0 %}--zoom-out-padding-block-start: min(var(--padding-xs), {{ block_settings.padding-block-start | times: 0.7}}px);{% endif %}
+      {% if block_settings.padding-block-end > 0 %}--zoom-out-padding-block-end: min(var(--padding-xs), {{ block_settings.padding-block-end | times: 0.7}}px);{% endif %}
+    "
+  >
+    {{ children }}
+
+  </div>
+</product-card>
+{%- if settings.transition_to_main_product -%}
+  </product-card-link>
+{%- endif -%}
+
+{% stylesheet %}
+
+.product-card__thumbs{
+  display: flex;
+  gap: var(--thumb-gap, 8px);
+  padding: 3px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  justify-content: flex-start !important;   
+  scroll-snap-type: x proximity;          
+  scroll-padding-inline-start: 3px;
+  scrollbar-width: none;     
+  -ms-overflow-style: none;  
+}
+.product-card__thumbs::-webkit-scrollbar{ display: none; } 
+
+
+.product-card__thumbs{
+  --thumb-size: calc((100% - (var(--thumbs-count) - 1) * var(--thumb-gap)) / var(--thumbs-count));
+}
+
+.product-card__thumb{
+  box-sizing: border-box;           
+  flex: 0 0 var(--thumb-size) !important;
+  min-width: var(--thumb-size);
+  max-width: var(--thumb-size);
+  scroll-snap-align: start;
+  width: var(--thumb-size);
+  aspect-ratio: var(--thumb-ratio, 1 / 1); 
+  height: auto;
+
+  padding: 0;
+  border-radius: calc(var(--rounded-layout) - 5px);
+  border: none;
+  background: transparent;
+  transition: all .2s ease-out;
+  line-height: 0;
+  cursor: pointer;
+}
+
+.product-card__thumb-img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: calc(var(--rounded-layout) - 5px);
+  pointer-events: none;
+}
+
+.product-card__thumb.is-active{
+  box-shadow: 0 0 0 2px var(--color-selected-variant-border);
+}
+
+  product-card-link,
+  :not(product-card-link) product-card {
+    width: 100%;
+  }
+
+  .product-card__placeholder-image svg {
+    height: 100%;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-card slideshow-arrows .slideshow-control {
+      display: none;
+    }
+  }
+
+  :is(.product-card):has(swatches-variant-picker-component) .quick-add .variant-option--swatches {
+    display: none;
+  }
+
+  :is(.product-card:not([data-no-swatch-selected])):has(.quick-add__product-form-component--single-option):has(
+      swatches-variant-picker-component
+    )
+    .quick-add__button--choose {
+    display: none;
+  }
+
+  :is(.product-card[data-no-swatch-selected]):has(.quick-add__product-form-component--single-option):has(
+      swatches-variant-picker-component
+    )
+    add-to-cart-component {
+    display: none;
+  }
+
+  :is(.product-card):has(.quick-add__product-form-component--multi-variant):not(:has(swatches-variant-picker-component))
+    .quick-add__button--add {
+    display: none;
+  }
+  :is(.product-card):has(.quick-add__product-form-component--single-variant) .card-gallery:hover {
+    & .quick-add__button--choose {
+      display: none;
+    }
+
+    & .quick-add__button--add {
+      display: grid;
+    }
+  }
+
+  .product-card[data-no-swatch-selected] slideshow-component[data-generic-media-size='1'] slideshow-arrows {
+    display: none;
+  }
+
+  .product-card[data-no-swatch-selected]
+    slideshow-component[data-generic-media-size='1']
+    slideshow-arrows:has(+ slideshow-slides slideshow-slide[variant-image]:not([hidden])) {
+    display: flex;
+  }
+
+  .product-card .variant-option__swatch svg {
+    display: none;
+  }
+
+  .product-card [data-available-count='0'] ~ svg {
+    display: block;
+  }
+{% endstylesheet %}

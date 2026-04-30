@@ -1,0 +1,34 @@
+<script>
+(() => {
+  const root = document.currentScript.previousElementSibling.closest('#shopify-section-{{ section.id }}');
+  if(!root) return;
+  const tabsWrap = root.querySelector('[data-dmt-tabs]');
+  if(!tabsWrap) return;
+
+  const btns = Array.from(tabsWrap.querySelectorAll('.dmt-tabs__btn'));
+  const panels = Array.from(tabsWrap.querySelectorAll('.dmt-tabs__panel'));
+  const indicator = tabsWrap.querySelector('.dmt-tabs__indicator');
+  let current = btns.findIndex(b => b.getAttribute('aria-selected') === 'true');
+  if(current < 0) current = 0;
+
+  function setActive(idx){
+    idx = Math.max(0, Math.min(idx, btns.length - 1));
+    btns.forEach((b,i) => b.setAttribute('aria-selected', i === idx ? 'true' : 'false'));
+    panels.forEach((p,i) => p.classList.toggle('is-active', i === idx));
+    if(indicator){
+      indicator.style.setProperty('--dmt-index', idx);
+    }
+    current = idx;
+  }
+
+  btns.forEach((b,i) => {
+    b.addEventListener('click', () => setActive(i));
+    b.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight'){ e.preventDefault(); setActive((current+1)%btns.length); btns[current].focus(); }
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); setActive((current-1+btns.length)%btns.length); btns[current].focus(); }
+    });
+  });
+
+  setActive(current);
+})();
+</script>

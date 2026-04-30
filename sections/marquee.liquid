@@ -1,0 +1,398 @@
+{%- liquid
+  assign speed = section.settings.duration | default: 'fast'
+  assign blocks_count = section.blocks.size | plus: 0
+-%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<section
+  id="marquee-{{ section.id }}"
+  class="section section--full-width color-{{ section.settings.color_scheme }} spacing-style"
+  data-section-type="marquee"
+  data-section-id="{{ section.id }}"
+  data-speed="{{ speed }}"
+  style="
+    {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+    {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+     overflow: hidden;
+  "
+  aria-label="Texto em loop"
+  aria-roledescription="marquee"
+>
+  <div class="marquee-{{ section.id }}__viewport" data-viewport>
+    <div class="marquee-{{ section.id }}__track" data-track>
+      <div class="marquee-{{ section.id }}__content" data-content>
+        {%- if blocks_count > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+
+                {%- when 'text' -%}
+                    <div class="marquee-{{ section.id }}__item" {{ block.shopify_attributes }}>
+                    <span class="marquee-{{ section.id }}__text type-{{ block.settings.text_size | default: 'paragraph' }}">
+                        {{ block.settings.text | escape }}
+                    </span>
+                    </div>
+
+                {%- when 'icon' -%}
+                    {% unless block.settings.icon == 'none' %}
+                    <div class="marquee-{{ section.id }}__item" {{ block.shopify_attributes }}>
+                        <span class="marquee-{{ section.id }}__icon size-style" aria-hidden="true"
+                        style="--marquee-icon-size: {{ block.settings.icon_size | default: 30 }}px;">
+                        <svg
+                            class="marquee-{{ section.id }}__icon-media"
+                            width="{{ block.settings.icon_size | default: 30 }}"
+                            height="{{ block.settings.icon_size | default: 30 }}"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            xmlns="http://www.w3.org/2000/svg"
+                            aria-hidden="true">
+                            {% render 'icon', icon: block.settings.icon %}
+                        </svg>
+                        </span>
+                    </div>
+                    {% endunless %}
+
+            {%- endcase -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+      {% comment %} Duplicado por JS para loop contínuo {% endcomment %}
+    </div>
+  </div>
+
+    <style>
+        #marquee-{{ section.id }} {
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Viewport */
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__viewport {
+            width: 100%;
+            overflow: visible;
+        }
+
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__track {
+            display: flex;
+            width: max-content;
+            align-items: center;
+            will-change: transform;
+        }
+
+        /* Conteúdo (um “bloco” de itens) */
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__content {
+            display: flex;
+            align-items: center;
+            gap: 2.5rem; /* espaço entre itens */
+            padding-block: .75rem;
+            padding-inline: 1rem;
+        }
+
+        /* Itens */
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__item {
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap;
+        }
+
+        /* Texto: presets próprios (evita dependência de Tailwind) */
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__text { line-height: 1.25; font-weight: 600; }
+        #marquee-{{ section.id }} .type-paragraph { font-size: 1rem; font-weight: 500; }
+        #marquee-{{ section.id }} .type-h1 { font-size: 2.25rem; }
+        #marquee-{{ section.id }} .type-h2 { font-size: 1.875rem; }
+        #marquee-{{ section.id }} .type-h3 { font-size: 1.5rem; }
+        #marquee-{{ section.id }} .type-h4 { font-size: 1.25rem; }
+        #marquee-{{ section.id }} .type-h5 { font-size: 1.125rem; }
+        #marquee-{{ section.id }} .type-h6 { font-size: 1rem; font-weight: 700; }
+
+        /* Ícones (tamanho por CSS var) */
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__icon {
+            width: var(--marquee-icon-size);
+            height: var(--marquee-icon-size);
+            display: grid;
+            place-items: center;
+            line-height: 1;
+            color: inherit;
+        }
+        #marquee-{{ section.id }} .marquee-{{ section.id }}__icon-media {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Velocidade por setting */
+        #marquee-{{ section.id }}[data-speed="fast"] .marquee-{{ section.id }}__track { animation-duration: 20s; }
+        #marquee-{{ section.id }}[data-speed="slow"] .marquee-{{ section.id }}__track { animation-duration: 40s; }
+
+        /* Pausar no hover (UX melhor) */
+        #marquee-{{ section.id }}:hover .marquee-{{ section.id }}__track {
+            animation-play-state: paused;
+        }
+
+        /* Acessibilidade: respeita redução de movimento */
+        @media (prefers-reduced-motion: reduce) {
+            #marquee-{{ section.id }} .marquee-{{ section.id }}__track { animation: none; }
+            #marquee-{{ section.id }} .marquee-{{ section.id }}__viewport { overflow: auto; }
+        }
+
+        @keyframes marquee-scroll-{{ section.id }} {
+            from { transform: translateX(0); }
+            to   { transform: translateX(calc(-1 * var(--marquee-shift, 50%))); }
+        }
+    </style>
+
+<script>
+(function () {
+  var root = document.getElementById('marquee-{{ section.id }}');
+  if (!root) return;
+
+  var track    = root.querySelector('[data-track]');
+  var content  = root.querySelector('[data-content]');
+  var viewport = root.querySelector('[data-viewport]');
+  if (!track || !content || !viewport) return;
+
+  var rafId = null;
+  track.style.willChange = 'transform';
+
+  function cancel() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+
+  function resetTrack() {
+    cancel();
+    track.style.transform = 'translate3d(0,0,0)';
+    while (track.children.length > 1) track.removeChild(track.lastElementChild);
+  }
+
+  function measure() {
+    var bw = Math.ceil(content.getBoundingClientRect().width || content.scrollWidth || 0);
+    var vw = Math.ceil(viewport.clientWidth || viewport.getBoundingClientRect().width || 0);
+    return { bw: bw, vw: vw };
+  }
+
+  function fillUntil(vw) {
+    var guard = 0;
+    while (track.scrollWidth < vw * 2) {
+      var c = content.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      track.appendChild(c);
+      if (++guard > 24) break;
+    }
+  }
+
+  function startLoop(bundleWidth) {
+    cancel();
+    var duration = (root.getAttribute('data-speed') === 'slow') ? 40 : 20; // s por bundle
+    var pxPerMs  = bundleWidth / (duration * 1000);
+    var last, offset = 0;
+
+    function tick(ts) {
+      if (last === undefined) last = ts;
+      var dt = ts - last; last = ts;
+      offset -= pxPerMs * dt;
+      if (offset <= -bundleWidth) offset += bundleWidth;
+      track.style.transform = 'translate3d(' + offset + 'px,0,0)';
+      rafId = requestAnimationFrame(tick);
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function prepareOnce() {
+    resetTrack();
+    var m = measure();
+    if (!m.bw || !m.vw) return false;
+    fillUntil(m.vw);
+    startLoop(m.bw);
+    return true;
+  }
+
+  // Tenta até conseguir medir (editor pode iniciar com width=0)
+  function prepareWhenReady(tries) {
+    if (prepareOnce()) return;
+    if (tries <= 0) return;
+    setTimeout(function(){ prepareWhenReady(tries - 1); }, 80);
+  }
+
+  // Primeira tentativa + refinamentos
+  prepareWhenReady(60);
+
+  // Observers para mudanças de tamanho/visibilidade
+  if ('ResizeObserver' in window) {
+    var ro = new ResizeObserver(function(){ prepareWhenReady(10); });
+    ro.observe(viewport); ro.observe(content);
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      if (entries.some(function(e){ return e.isIntersecting; })) {
+        io.disconnect(); prepareWhenReady(30);
+      }
+    });
+    io.observe(root);
+  }
+
+  // Eventos do editor da Shopify
+  document.addEventListener('shopify:section:load',    function(e){ if (e && e.detail && e.detail.sectionId === '{{ section.id }}') prepareWhenReady(60); });
+  document.addEventListener('shopify:section:reorder', function(){ prepareWhenReady(10); });
+  document.addEventListener('shopify:block:select',    function(e){ if (e && e.detail && e.detail.sectionId === '{{ section.id }}') prepareWhenReady(10); });
+  document.addEventListener('shopify:block:deselect',  function(e){ if (e && e.detail && e.detail.sectionId === '{{ section.id }}') prepareWhenReady(10); });
+
+  // Fallbacks usuais
+  window.addEventListener('resize', function(){ prepareWhenReady(10); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden) prepareWhenReady(10); });
+  if (document.readyState === 'complete') { setTimeout(function(){ prepareWhenReady(10); }, 0); }
+  else { window.addEventListener('load', function(){ setTimeout(function(){ prepareWhenReady(10); }, 0); }, { once: true }); }
+})();
+</script>
+
+</section>
+
+{% schema %}
+{
+  "name": "Texto em loop",
+  "disabled_on": { "groups": ["header"] },
+  "settings": [
+
+    { "type": "header", "content": "Aparência" },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Esquema de cores",
+      "default": "scheme-1"
+    },
+
+    { "type": "header", "content": "Navegação" },
+    {
+    "type": "select",
+    "id": "duration",
+    "label": "Duração da animação",
+    "options": [
+        { "value": "fast", "label": "Rápido" },
+        { "value": "slow", "label": "Lento" }
+    ],
+    "default": "fast"
+    },
+    
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "text",
+      "name": "Texto",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Texto",
+          "default": "O melhor tema do mercado"
+        },
+        { "type": "select", "id": "text_size", "label": "Tamanho",
+            "options": [
+            { "value": "paragraph", "label": "Parágrafo" },
+            { "value": "h1", "label": "Título 1" },
+            { "value": "h2", "label": "Título 2" },
+            { "value": "h3", "label": "Título 3" },
+            { "value": "h4", "label": "Título 4" },
+            { "value": "h5", "label": "Título 5" },
+            { "value": "h6", "label": "Título 6" }
+            ],
+            "default": "h1"
+        }
+      ]
+    },
+    {
+      "type": "icon",
+      "name": "Ícone",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ícone",
+          "options": [
+            { "value": "none", "label": "Nenhum" },
+            { "value": "apple", "label": "Maçã" },
+            { "value": "arrow", "label": "Seta" },
+            { "value": "banana", "label": "Banana" },
+            { "value": "bottle", "label": "Garrafa" },
+            { "value": "box", "label": "Caixa" },
+            { "value": "carrot", "label": "Cenoura" },
+            { "value": "chat_bubble", "label": "Balão de chat" },
+            { "value": "check_box", "label": "Caixa de seleção" },
+            { "value": "clipboard", "label": "Prancheta" },
+            { "value": "dairy", "label": "Laticínios" },
+            { "value": "dairy_free", "label": "Sem laticínios" },
+            { "value": "dryer", "label": "Secadora" },
+            { "value": "eye", "label": "Olho" },
+            { "value": "fire", "label": "Fogo" },
+            { "value": "gluten_free", "label": "Sem glúten" },
+            { "value": "heart", "label": "Coração" },
+            { "value": "iron", "label": "Ferro de passar" },
+            { "value": "leaf", "label": "Folha" },
+            { "value": "leather", "label": "Couro" },
+            { "value": "lightning_bolt", "label": "Raio" },
+            { "value": "lipstick", "label": "Batom" },
+            { "value": "lock", "label": "Cadeado" },
+            { "value": "map_pin", "label": "Pin de mapa" },
+            { "value": "nut_free", "label": "Sem castanhas" },
+            { "value": "pants", "label": "Calça" },
+            { "value": "paw_print", "label": "Pegada" },
+            { "value": "pepper", "label": "Pimenta" },
+            { "value": "perfume", "label": "Perfume" },
+            { "value": "plane", "label": "Avião" },
+            { "value": "plant", "label": "Planta" },
+            { "value": "price_tag", "label": "Etiqueta de preço" },
+            { "value": "question_mark", "label": "Interrogação" },
+            { "value": "recycle", "label": "Reciclar" },
+            { "value": "return", "label": "Devolução" },
+            { "value": "ruler", "label": "Régua" },
+            { "value": "serving_dish", "label": "Travessa" },
+            { "value": "shirt", "label": "Camiseta" },
+            { "value": "shoe", "label": "Sapato" },
+            { "value": "silhouette", "label": "Silhueta" },
+            { "value": "bluesky", "label": "Bluesky" },
+            { "value": "facebook", "label": "Facebook" },
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "linkedin", "label": "LinkedIn" },
+            { "value": "pinterest", "label": "Pinterest" },
+            { "value": "snapchat", "label": "Snapchat" },
+            { "value": "spotify", "label": "Spotify" },
+            { "value": "threads", "label": "Threads" },
+            { "value": "tiktok", "label": "TikTok" },
+            { "value": "tumblr", "label": "Tumblr" },
+            { "value": "twitter", "label": "Twitter" },
+            { "value": "vimeo", "label": "Vimeo" },
+            { "value": "youtube", "label": "YouTube" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "snowflake", "label": "Floco de neve" },
+            { "value": "star", "label": "Estrela" },
+            { "value": "stopwatch", "label": "Cronômetro" },
+            { "value": "truck", "label": "Caminhão" },
+            { "value": "washing", "label": "Lavagem" }
+          ],
+          "default": "truck"
+        },
+        { "type": "range", "id": "icon_size", "label": "Tamanho", "min": 15, "max": 120, "step": 5, "default": 30, "unit": "px" },
+      ]
+    },
+  ],
+  "presets": [
+    {
+      "name": "Texto em loop",
+      "category": "História",
+      "blocks": [
+        { "type": "text" },
+        { "type": "icon" }
+      ]
+    }
+  ]
+}
+{% endschema %}

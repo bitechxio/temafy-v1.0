@@ -1,0 +1,153 @@
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<section
+  id="dmx-rv1-{{ section.id }}"
+  class="
+    dmx-rv1
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    spacing-style
+  "
+  style="{% render 'spacing-style', settings: section.settings %}"
+  data-dmx-sig="rv1"
+  data-dmx-version="1"
+>
+  {%- assign desktop_img = section.settings.image -%}
+  {%- assign mobile_img  = section.settings.mobile_image | default: section.settings.image -%}
+
+  <x-rv1
+    class="rv1"
+    data-cp="{{ section.settings.clip_start | default: 40 }}"
+    data-z="{{ section.settings.zoom_start | default: 1.4 }}"
+  >
+    <span class="rv1-t" aria-hidden="true"></span>
+
+    <div class="rv1-s">
+      <div class="rv1-w">
+        <div class="rv1-clip">
+          {% if desktop_img or mobile_img %}
+            {% if desktop_img %}
+              {{ desktop_img
+                | image_url: width: 3200
+                | image_tag:
+                    loading: 'lazy',
+                    widths: '1200,1600,2000,2400,3200',
+                    sizes: '(min-width: 750px) 100vw, 100vw',
+                    alt: desktop_img.alt,
+                    class: 'rv1-img rv1-img--d'
+              }}
+            {% endif %}
+
+            {% if mobile_img %}
+              {{ mobile_img
+                | image_url: width: 1600
+                | image_tag:
+                    loading: 'lazy',
+                    widths: '480,640,750,900,1200,1600',
+                    sizes: '100vw',
+                    alt: mobile_img.alt,
+                    class: 'rv1-img rv1-img--m'
+              }}
+            {% endif %}
+          {% else %}
+            {{ 'lifestyle-1' | placeholder_svg_tag }}
+          {% endif %}
+        </div>
+
+        {%- capture content -%}
+          {%- if section.settings.subheading != blank or section.settings.title != blank -%}
+            <div class="rv1-cin">
+              {% if section.settings.subheading != blank %}
+                <p class="rv1-sub">{{ section.settings.subheading | escape }}</p>
+              {% endif %}
+
+              {%- liquid
+                assign title_size = section.settings.title_size | default: 'h1'
+                unless title_size == 'h1' or title_size == 'h2' or title_size == 'h3' or title_size == 'h4' or title_size == 'h5' or title_size == 'h6'
+                  assign title_size = 'h1'
+                endunless
+              -%}
+              {% if section.settings.title != blank %}
+                <p class="{{ title_size }} rv1-ttl">
+                  {{ section.settings.title | escape }}
+                </p>
+              {% endif %}
+            </div>
+          {%- endif -%}
+        {%- endcapture -%}
+
+        {% if content != blank %}
+          <div class="rv1-c prose">
+            {{ content }}
+          </div>
+          <div class="rv1-c rv1-c--in prose">
+            {{ content }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </x-rv1>
+</section>
+
+{%- render 'revealed-style', section_id: section.id -%}
+{%- render 'revealed-js',
+    section_id: section.id,
+    clip_start: section.settings.clip_start | default: 40,
+    zoom_start: section.settings.zoom_start | default: 1.4
+-%}
+
+{% schema %}
+{
+  "name": "Imagem revelada ao rolar",
+  "class": "section-revealed",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Largura",
+      "options": [
+        { "value": "page-width", "label": "Página" },
+        { "value": "full-width", "label": "Total" }
+      ],
+      "default": "page-width"
+    },
+
+    { "type": "header", "content": "Mídia" },
+    { "type": "image_picker", "id": "image", "label": "Imagem (desktop)" },
+    { "type": "image_picker", "id": "mobile_image", "label": "Imagem (mobile)" },
+
+    { "type": "header", "content": "Conteúdo" },
+    { "type": "text", "id": "subheading", "label": "Subtítulo" },
+    { "type": "text", "id": "title", "label": "Título", "default": "Revelar ao rolar" },
+    {
+      "type": "select",
+      "id": "title_size",
+      "label": "Tamanho do título",
+      "options": [
+        { "value": "h1", "label": "Título 1" },
+        { "value": "h2", "label": "Título 2" },
+        { "value": "h3", "label": "Título 3" },
+        { "value": "h4", "label": "Título 4" },
+        { "value": "h5", "label": "Título 5" },
+        { "value": "h6", "label": "Título 6" }
+      ],
+      "default": "h2"
+    },
+
+    { "type": "header", "content": "Efeito" },
+    { "type": "range", "id": "clip_start", "label": "Fechamento inicial (%)", "min": 0, "max": 45, "step": 1, "unit": "%", "default": 40 },
+    { "type": "range", "id": "zoom_start", "label": "Zoom inicial", "min": 1.0, "max": 2.0, "step": 0.1, "default": 1.4 },
+
+    { "type": "header", "content": "Preenchimento" },
+    { "type": "range", "id": "padding-block-start", "label": "Parte superior", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+    { "type": "range", "id": "padding-block-end", "label": "Parte inferior", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Aparência" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de cores", "default": "scheme-1" }
+  ],
+  "presets": [{ "name": "Imagem revelada ao rolar" }]
+}
+{% endschema %}

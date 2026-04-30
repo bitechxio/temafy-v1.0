@@ -1,0 +1,192 @@
+
+
+{%- doc -%}
+  This block is used to display the accelerated checkout button.
+  Intended for product-form.liquid block.
+
+  @param {string} can_add_to_cart - Whether the product can be added to the cart
+  @param form_obj - The form object
+
+  @example
+  {% content_for 'block', type: 'accelerated-checkout', id: 'accelerated-checkout', can_add_to_cart: can_add_to_cart, form_obj: form %}
+{%- enddoc -%}
+
+{% liquid
+  assign product = closest.product
+  if request.visual_preview_mode and product == blank
+    assign product = collections.all.products.first
+  endif
+  assign checkout_mode = settings.checkout_mode | default: 'shopify'
+%}
+
+{% if checkout_mode == 'shopify' %}
+<div
+  class="accelerated-checkout-block"
+  ref="acceleratedCheckoutButtonContainer"
+  {{ block.shopify_attributes }}
+  {% if request.visual_preview_mode %}
+    data-shopify-visual-preview
+  {% endif %}
+  {% unless can_add_to_cart %}
+    hidden
+  {% endunless %}
+>
+  {% if product != blank and form_obj != blank %}
+    {{ form_obj | payment_button }}
+  {% endif %}
+</div>
+{% endif %}
+{% if checkout_mode == 'transparent' %}
+  <div
+    class="accelerated-checkout-block accelerated-checkout-block--transparent"
+    {{ block.shopify_attributes }}
+    {% unless can_add_to_cart %}hidden{% endunless %}
+  >
+    <button
+      type="button"
+      class="{{ block.settings.transparent_style | default: 'button' }} {{ block.settings.transparent_style | default: 'button' }}--{{ block.id }} js-transparent-checkout"
+      data-block-id="{{ block.id }}"
+    >
+      Finalizar compra
+    </button>
+  </div>
+
+  <script>
+  (function() {
+    const container = document.currentScript.previousElementSibling;
+    if (!container || !container.matches('.accelerated-checkout-block--transparent')) return;
+
+    const btn = container.querySelector('.js-transparent-checkout');
+    if (!btn) return;
+    const form = container.closest('form[action*="/cart/add"]') || document.querySelector('form[action*="/cart/add"]');
+
+    // Evita conflito com botões dinâmicos da Shopify quando checkout transparente está ativo.
+    if (form) {
+      form
+        .querySelectorAll('.shopify-payment-button, .shopify-payment-button__button, more-payment-options-link')
+        .forEach((el) => {
+          if (el instanceof HTMLElement) el.style.display = 'none';
+        });
+    }
+
+    btn.addEventListener('click', async () => {
+      if (btn.dataset.loading === 'true') return;
+      btn.dataset.loading = 'true';
+
+      // Integração nativa Yampi (quando o snippet estiver instalado).
+      if (typeof window.yampiClick === 'function') {
+        try {
+          window.yampiClick();
+          return;
+        } catch (e) {
+          // segue para fluxo genérico
+        }
+      }
+
+      // 1) Tenta adicionar ao carrinho usando o form mais próximo (quando existir).
+      if (form) {
+        try {
+          const fd = new FormData(form);
+          await fetch('/cart/add.js', {
+            method: 'POST',
+            body: fd,
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+          });
+        } catch (e) {
+          // silencioso: deixa o fallback cuidar do resto
+        }
+      }
+
+      const detail = {
+        source: 'accelerated-checkout',
+        blockId: btn.dataset.blockId,
+        fallbackCheckoutUrl: '/cart',
+      };
+
+      // 2) Apps de checkout transparente (Yampi, Cartpanda e afins) podem interceptar e assumir.
+      const events = ['transparent-checkout:request', 'checkout:redirect:request', 'tema:transparent-checkout'];
+      const wasHandled = events.some((eventName) => {
+        const ev = new CustomEvent(eventName, { bubbles: true, cancelable: true, detail });
+        return !container.dispatchEvent(ev) || ev.defaultPrevented;
+      });
+
+      if (wasHandled) {
+        btn.dataset.loading = 'false';
+        return;
+      }
+
+      // 3) Hook opcional para integração externa assumir via função global.
+      if (typeof window.themeTransparentCheckoutHandler === 'function') {
+        try {
+          const result = await window.themeTransparentCheckoutHandler(detail);
+          if (result === true) {
+            btn.dataset.loading = 'false';
+            return;
+          }
+          if (typeof result === 'string' && result) {
+            window.location.href = result;
+            return;
+          }
+        } catch (e) {
+          // segue fallback
+        }
+      }
+
+      // 4) Fallback: URL global (se existir) ou rota /cart (fluxo esperado por checkouts transparentes como Yampi).
+      const fallback = window.themeTransparentCheckoutURL || '/cart';
+      window.location.href = fallback;
+    });
+  })();
+  </script>
+{% endif %}
+
+{% stylesheet %}
+  .accelerated-checkout-block[data-shopify-visual-preview] {
+    width: 300px;
+  }
+
+  more-payment-options-link {
+    font-size: smaller;
+  }
+
+  more-payment-options-link a {
+    --button-color: var(--color-primary);
+  }
+
+  more-payment-options-link a:hover {
+    --button-color: var(--color-primary-hover);
+  }
+
+  .shopify-payment-button__more-options[aria-hidden='true'] {
+    display: none;
+  }
+.accelerated-checkout-block--transparent .button,
+.accelerated-checkout-block--transparent .button-secondary {
+  display: inline-flex;
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Compra rápida",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "transparent_style",
+      "label": "Estilo do botão",
+      "options": [
+        { "value": "button",            "label": "Principal" },
+        { "value": "button-secondary",  "label": "Secundário" }
+      ],
+      "default": "button",
+      "visible_if": "{{ settings.checkout_mode == \"transparent\" }}"
+    }
+
+  ]
+}
+{% endschema %}

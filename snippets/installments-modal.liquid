@@ -1,0 +1,374 @@
+{%- liquid
+  assign pr = product_resource | default: product
+  assign sv = selected_variant | default: pr.selected_or_first_available_variant
+  assign id = block_id | default: section.id
+
+  assign ins_max  = settings.installments_accepted      | default: 12
+  assign ins_free = settings.installments_interest_free | default: 0
+
+  # garante que sem juros não ultrapassa o máximo aceito
+  if ins_free > ins_max
+    assign ins_free = ins_max
+  endif
+
+  # mapas p/ JS
+  capture interest_map_json
+    echo '{'
+    for i in (1..ins_max)
+      assign k = 'interest_' | append: i
+      assign pct_str = settings[k] | default: '0'
+      assign pct_num = pct_str | replace: ',', '.' | strip
+      if pct_num == ''
+        assign pct_num = '0'
+      endif
+      echo '"' | append: i | append: '":' | append: pct_num
+      unless forloop.last
+        echo ','
+      endunless
+    endfor
+    echo '}'
+  endcapture
+
+  capture variant_prices_json
+    echo '{'
+    for v in pr.variants
+      echo '"' | append: v.id | append: '":' | append: v.price
+      unless forloop.last
+        echo ','
+      endunless
+    endfor
+    echo '}'
+  endcapture
+-%}
+
+<script src="{{ 'dialog.js' | asset_url }}" type="module"></script>
+
+<dialog-component
+  class="popup-link payment-method-modal"
+  id="inst-{{ id }}"
+  data-pricemap='{{ variant_prices_json  | escape }}'
+  data-interestmap='{{ interest_map_json | escape }}'
+  data-ins-max="{{ ins_max }}"
+  data-ins-free="{{ ins_free }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  data-locale="{{ localization.country.iso_code }}"
+  data-pix-pct="{{ settings.discount_pix | default: 0 }}"
+>
+  <button
+    on:click="/showDialog"
+    class="installments-button"
+    type="button"
+  >
+    {{ button_label | default: '+ formas de pagamento' }}
+  </button>
+
+  <dialog
+    ref="dialog"
+    class="popup-link__content dialog-modal color-{{ settings.popover_color_scheme }}"
+    scroll-lock
+  >
+
+    {%- liquid
+    assign price_cents = sv.price | default: pr.price
+    -%}
+    <div class="popup-link__inner">
+    <h3 class="h4" style="margin-bottom:var(--padding-lg)">Formas de pagamento</h3>
+
+    <div
+        class="accordion accordion--caret accordion--dividers border-style spacing-style"
+        style="
+        width: 400px;
+        max-width: 100%;
+        --summary-font-family: var(--font-h6--family);
+        --summary-font-style: var(--font-h6--style);
+        --summary-font-weight: var(--font-h6--weight);
+        --summary-font-size: var(--font-h6--size);
+        --summary-font-line-height: var(--font-h6--line-height);
+        --summary-font-case: var(--font-h6--case);
+        "
+    >
+      {%- liquid
+        assign pix_pct  = settings.discount_pix | default: 0
+        assign pix_off  = price_cents | times: pix_pct | divided_by: 100 | round
+        assign pix_cents = price_cents | minus: pix_off
+      -%}
+
+        <accordion-custom>
+            <details class="details" data-testid="accordion-details" open>
+                <summary class="details__header">
+                    <span class="details__icon">
+                        <svg stroke="currentColor" fill="none" stroke-width="1.25" viewBox="0 0 24 24" aria-hidden="true" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z"></path></svg>
+                    </span>
+                    Cartão de crédito
+                    <span class="svg-wrapper icon-caret icon-animated">
+                        {{ 'icon-caret.svg' | inline_asset_content }}
+                    </span>
+                </summary>
+
+                <div class="details-content">
+                    <table class="installments-table">
+                    <thead>
+                        <tr>
+                        <th>Parcela</th>
+                        <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {%- for i in (1..ins_max) -%}
+                        {%- liquid
+                            assign k = 'interest_' | append: i
+                            assign pct_str = settings[k] | default: '0'
+                            assign pct_num = pct_str | replace: ',', '.' | times: 1.0
+                            if i <= ins_free
+                            assign pct_num = 0
+                            endif
+                            assign surcharge = price_cents | times: pct_num | divided_by: 100 | round
+                            assign financed  = price_cents | plus: surcharge
+                            assign per       = financed | times: 1.0 | divided_by: i | round
+                        -%}
+                        <tr data-n="{{ i }}">
+                            <td class="col-parcela">
+                            <span class="parcela">{{ i }}x {{ per | money }} {% if i <= ins_free %}sem juros{% endif %}</span>
+                            </td>
+                            <td class="col-total">
+                            <span class="tot">{{ financed | money }}</span>
+                            </td>
+                        </tr>
+                        {%- endfor -%}
+                    </tbody>
+                    </table>
+
+                    <p class="muted" style="margin-top:var(--padding-md); opacity: .5;">
+                      Pagamento 100% protegido por nossa tecnologia de criptografia avançada, garantindo uma experiência segura para você
+                    </p>
+                </div>
+            </details>
+        </accordion-custom>
+        {% if settings.payments_pix %}
+        <accordion-custom>
+            <details class="details" data-testid="accordion-details" open>
+                <summary class="details__header">
+                    <span class="details__icon">
+                        <svg role="presentation" focusable="false" width="20" height="20" class="icon icon-pix" viewBox="0 0 1000.08 1000.08">
+                            <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M948.38,374.3L625.78,51.7c-68.78-68.77-180.28-68.77-249.05,0L51.7,376.73c-68.77,68.77-68.77,180.27,0,249.05l322.6,322.6c68.78,68.77,180.28,68.77,249.05,0l325.03-325.03c68.77-68.77,68.77-180.27,0-249.05ZM404.08,77.61c55.43-48.67,133.16-49.71,189.19-1.26,61.38,52.98,116.15,122.16,177.01,176.71l2.01,4.08-.08.08h-31.95c-19.77,0-55.58,18.58-70.74,31.28-50.76,42.73-96.09,101.73-146.32,146.1-10.26,9.14-23.11,9.81-34.11,1.34-48.75-44.67-93.04-98.47-142.16-142.16-35.22-31.29-73.49-40.95-120.45-38.05l177.6-178.12ZM770.21,747.97c-59.75,54.54-114,120.6-174.19,174.03-24.3,21.55-53.58,35.82-86.5,38.05-6.09.37-14.34.37-20.43,0-32.4-2.16-62.64-16.5-86.5-38.05l-176.19-176.78c28.02.67,55.21-.67,81.22-12.04,15.68-6.84,29.36-17.39,41.99-28.76,48.08-43.4,91.77-95.27,139.48-139.41,10.33-8.54,24.22-7.06,34.03,1.41,49.35,44.44,93.86,100.25,143.57,143.5,16.8,14.64,52.39,33.96,74.91,33.96h30.61l-2,4.09ZM922.02,596.37c-32.47,36.93-73.64,69.93-106.78,106.79-3.72,2.97-8.03,0-12.26-.15-44.51-.89-73.79,6.98-110.35-24.38-50.46-43.24-95.49-100.98-145.65-145.5-28.91-20.51-62.5-18.2-89.18,4.69-49.71,42.72-93.78,101.06-143.56,143.49-38.2,32.55-82.04,20.29-128.04,23.85l-109.53-108.86c-19.99-22.74-33.3-49.2-36.71-79.59v.15c-1.27-11.15-1.27-21.48,0-32.62,3.49-30.77,16.34-56.7,36.71-79.59,33.58-37.75,75.05-72.08,109.75-109.09,44.59,4.16,88.95-8.47,126.48,22.74,50.01,41.62,94.52,101.14,144.31,144.09,28.02,24.15,62.35,27.79,91.85,3.42,50.23-41.47,94.89-102.25,144.9-144.83,20.14-17.17,41.92-23.19,68.07-24.53,12.71-.66,37.31-1.56,49.12,0,1.93.23,3.49.38,4.76,2.01,32.99,36.56,73.71,69.41,106.11,106.12,50.53,57.22,50.39,134.42,0,191.79Z"></path>
+                            <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M772.21,743.88l-2,4.09c-59.75,54.54-114,120.6-174.19,174.03-24.3,21.55-53.58,35.82-86.5,38.05-6.09.37-14.34.37-20.43,0-32.4-2.16-62.64-16.5-86.5-38.05l-176.19-176.78c28.02.67,55.21-.67,81.22-12.04,15.68-6.84,29.36-17.39,41.99-28.76,48.08-43.4,91.77-95.27,139.48-139.41,10.33-8.54,24.22-7.06,34.03,1.41,49.35,44.44,93.86,100.25,143.57,143.5,16.8,14.64,52.39,33.96,74.91,33.96h30.61Z"></path>
+                            <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M772.29,257.14l-.08.08h-31.95c-19.77,0-55.58,18.58-70.74,31.28-50.76,42.73-96.09,101.73-146.32,146.1-10.26,9.14-23.11,9.81-34.11,1.34-48.75-44.67-93.04-98.47-142.16-142.16-35.22-31.29-73.49-40.95-120.45-38.05l177.6-178.12c55.43-48.67,133.16-49.71,189.19-1.26,61.38,52.98,116.15,122.16,177.01,176.71l2.01,4.08Z"></path>
+                        </svg>
+                    </span>
+                    PIX à vista
+                    <span class="pix-pill" style="margin-left: 10px">{{ settings.discount_pix }}% OFF</span>
+                    <span class="svg-wrapper icon-caret icon-animated">
+                        {{ 'icon-caret.svg' | inline_asset_content }}
+                    </span>
+                </summary>
+
+                <div class="details-content" style="display: flex; flex-direction: column; gap: 10px;">
+                  <span class="h4 pix-amount" style="margin: 10px 0">{{ pix_cents | money }} à vista</span>
+                    <div class="info-payment_content">
+                      <span class="info-payment_number">1</span>
+                      <span>Após finalizar sua compra, o código Pix ficará disponível durante 30 minutos para você pagar no Banco da sua escolha.</span>
+                    </div>
+                    <div class="info-payment_content">
+                      <span class="info-payment_number">2</span>
+                      <span>A aprovação do pagamento é imediata. Após aprovado, seu pedido é separado e enviado até sua residência.</span>
+                    </div>
+                </div>
+            </details>
+        </accordion-custom>
+        {% endif %}
+        {% if settings.payments_boleto %}
+        <accordion-custom>
+            <details class="details" data-testid="accordion-details" open>
+                <summary class="details__header">
+                    <span class="details__icon">
+                        <svg role="presentation" focusable="false" width="25px" height="20px" class="icon icon-barcode" viewBox="0 0 140 95">
+                          <rect x="20" y="20" width="10" height="60" fill="currentColor"></rect>
+                          <rect x="40" y="20" width="15" height="60" fill="currentColor"></rect>
+                          <rect x="65" y="20" width="10" height="60" fill="currentColor"></rect>
+                          <rect x="85" y="20" width="5" height="60" fill="currentColor"></rect>
+                          <rect x="100" y="20" width="5" height="60" fill="currentColor"></rect>
+                          <rect x="115" y="20" width="10" height="60" fill="currentColor"></rect>
+                        </svg>
+                    </span>
+                    Boleto à vista
+                    <span class="svg-wrapper icon-caret icon-animated">
+                        {{ 'icon-caret.svg' | inline_asset_content }}
+                    </span>
+                </summary>
+
+                <div class="details-content" style="display: flex; flex-direction: column; gap: 10px;">
+                  <span class="h4 boleto-amount" style="margin: 10px 0">{{ price_cents | money }} à vista</span>
+                    <div class="info-payment_content">
+                      <span class="info-payment_number">1</span>
+                      <span>Após preencher seus dados pessoais, finalize o pedido e gere o boleto bancário automaticamente.</span>
+                    </div>
+                    <div class="info-payment_content">
+                      <span class="info-payment_number">2</span>
+                      <span>Copie o código para pagar no seu banco digital ou imprima o boleto e pague em uma agência bancária ou lotérica. O pagamento será confirmado em até 1 dia útil.</span>
+                    </div>
+                    <div class="info-payment_content">
+                      <span class="info-payment_number">3</span>
+                      <span>Após a confirmação do pagamento, seu pedido será processado e enviado. Você receberá um e-mail com o código de rastreamento assim que o envio for realizado.</span>
+                    </div>
+                </div>
+            </details>
+        </accordion-custom>
+      {% endif %}
+    </div>
+    </div>
+
+    <button
+      ref="closeButton"
+      on:click="/closeDialog"
+      class="button button-unstyled close-button popup-link__close"
+      aria-label="{{ 'accessibility.close_dialog' | t }}"
+    >
+      {{- 'icon-close.svg' | inline_asset_content -}}
+    </button>
+  </dialog>
+</dialog-component>
+
+{% stylesheet %}
+    .payment-method-modal .popup-link__content {
+        max-height: 85%;
+        max-width: 90%;
+    }
+
+  .popup-link .installments-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size--sm);
+  }
+  .popup-link .installments-table th,
+  .popup-link .installments-table td {
+    padding: .6rem 0;
+    text-align: left;
+    border-bottom: 1px solid rgb(0 0 0 / .06);
+  }
+
+.info-payment_content {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+}
+.info-payment_number {
+  background-color: #8080801a;
+  display: flex;
+  width: 25px;
+  min-width: 25px;
+  height: 25px;
+  border-radius: 100px;
+  line-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.installments-button {
+  border-radius: var(--rounded-button);
+}
+{% endstylesheet %}
+
+<script>
+(() => {
+  const root = document.getElementById('inst-{{ id }}');
+  if (!root) return;
+
+  // --- datasets vindos do componente ---
+  let priceMap = {};
+  let interestMap = {};
+  try { priceMap = JSON.parse(root.dataset.pricemap || '{}'); } catch(e){}
+  try { interestMap = JSON.parse(root.dataset.interestmap || '{}'); } catch(e){}
+
+  let insMax  = parseInt(root.dataset.insMax || '12', 10);
+  let insFree = parseInt(root.dataset.insFree || '0', 10);
+  if (!Number.isFinite(insMax) || insMax < 1) insMax = 12;
+  if (!Number.isFinite(insFree) || insFree < 0) insFree = 0;
+  if (insFree > insMax) insFree = insMax;
+
+  const pixPct = parseFloat(String(root.dataset.pixPct || '0').replace(',', '.')) || 0;
+
+  const locale   = root.dataset.locale || 'BR';
+  const currency = root.dataset.currency || 'BRL';
+
+  // --- elementos que vamos atualizar ---
+  const section = root.closest('section') || document;
+  const tbody   = root.querySelector('.installments-table tbody'); // cartão
+  const pixEl   = root.querySelector('.pix-amount');               // valor à vista no PIX
+  const bolEl   = root.querySelector('.boleto-amount');            // valor à vista no boleto
+
+  // --- helpers ---
+  function parsePct(v){
+    if (v == null) return 0;
+    const n = parseFloat(String(v).replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  }
+  function money(cents){
+    try { return new Intl.NumberFormat(locale, { style: 'currency', currency }).format((cents || 0) / 100); }
+    catch(e){ return ((cents || 0) / 100).toFixed(2); }
+  }
+
+  // --- accordion exclusivo (abre um, fecha os outros) ---
+  (function setupAccordions(){
+    const details = root.querySelectorAll('.accordion .details');
+    details.forEach(d => {
+      d.addEventListener('toggle', () => {
+        if (d.open) details.forEach(o => { if (o !== d) o.removeAttribute('open'); });
+      });
+    });
+  })();
+
+  // --- renderização principal (tabela + pix + boleto) ---
+  function render(priceCents){
+    if (!priceCents) return;
+
+    // Cartão (tabela 1..N)
+    if (tbody){
+      for (let n = 1; n <= insMax; n++){
+        const row = tbody.querySelector(`tr[data-n="${n}"]`);
+        if (!row) continue;
+
+        let pct = parsePct(interestMap[n]);
+        if (n <= insFree) pct = 0;
+
+        const surcharge = Math.round(priceCents * pct / 100);
+        const financed  = priceCents + surcharge;
+        const per       = Math.round(financed / n);
+
+        const parcelaEl = row.querySelector('.parcela');
+        const totalEl   = row.querySelector('.tot');
+
+        if (parcelaEl) parcelaEl.textContent = `${n}x ${money(per)} ${n <= insFree ? 'sem juros' : ''}`;
+        if (totalEl)   totalEl.textContent   = money(financed);
+      }
+    }
+
+    // PIX (desconto do settings)
+    if (pixEl){
+      const off = Math.round(priceCents * pixPct / 100);
+      const pix = priceCents - off;
+      pixEl.textContent = `${money(pix)} à vista`;
+    }
+
+    // Boleto (preço cheio)
+    if (bolEl){
+      bolEl.textContent = `${money(priceCents)} à vista`;
+    }
+  }
+
+  // --- inicial (pega variante selecionada) ---
+  const initialInput = section.querySelector('input[name="id"]');
+  const initialId    = initialInput && initialInput.value;
+  if (initialId && priceMap[initialId]) render(priceMap[initialId]);
+
+  // --- listeners para troca de variante ---
+  document.addEventListener('shopify:variant:change', (e) => {
+    const v = e.detail && (e.detail.variant || (e.detail.product && e.detail.product.selectedVariant));
+    if (v && priceMap[v.id]) render(priceMap[v.id]);
+  });
+  section.addEventListener('change', (e) => {
+    const el = e.target;
+    if (el && el.name === 'id' && priceMap[el.value]) render(priceMap[el.value]);
+  });
+})();
+</script>

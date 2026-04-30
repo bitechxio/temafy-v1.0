@@ -1,0 +1,902 @@
+  {%- if section.settings.mostrar_barra -%}
+
+      <div class="container-fluid color-line" style="
+    background: linear-gradient(to right, {{ section.settings.background1 }}, {{ section.settings.background2 }}, {{ section.settings.background3 }}, {{ section.settings.background4 }});
+    height: 4px;
+    width: 100%;">
+      </div>
+
+  {%- endif -%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="
+    section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }}
+    {% if section.settings.section_height != "" %} {{ section.settings.section_height | prepend: "section--height-" }}{% endif %}
+  "
+>
+  {% render 'background-media',
+    background_media: section.settings.background_media,
+    background_video: section.settings.video,
+    background_video_position: section.settings.video_position,
+    background_image: section.settings.background_image,
+    background_image_position: section.settings.background_image_position
+  %}
+
+  <div class="footer__content">
+    
+    <div class="footer-menu__content"
+      style="
+        {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+        {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+         padding-block-start: var(--padding-block-start);
+         padding-block-end: var(--padding-block-end);
+      "
+    >
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'menu' -%}
+            {%- assign m = block.settings.menu -%}
+            {%- assign heading_text = block.settings.heading | strip | default: m.title -%}
+
+            <div class="footer-menu__block footer-menu__block-menu" style="--menu-gap: 15px" {{ block.shopify_attributes }}>
+              {%- if heading_text != blank -%}
+                <span class="footer-menu__heading custom-typography h5" style="font-weight: 600">
+                  {{ heading_text }}
+                </span>
+              {%- endif -%}
+
+              {%- if m and m.links.size > 0 -%}
+                <ul class="footer-menu__list custom-typography paragraph">
+                  {%- for link in m.links -%}
+                    <li class="footer-menu__item">
+                      <a class="footer-menu__link" href="{{ link.url }}">{{ link.title }}</a>
+
+                      {%- if link.links.size > 0 -%}
+                        <ul class="footer-submenu__list">
+                          
+                        </ul>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </div>
+
+          {%- when 'text' -%}
+            {%- assign t = block.settings -%}
+            {%- assign heading_text = t.heading | strip -%}
+
+            <div class="footer-menu__block footer-menu__block-text" style="--menu-gap: 15px" {{ block.shopify_attributes }}>
+              {%- if heading_text != blank -%}
+                <span class="footer-menu__heading custom-typography h5" style="font-weight: 600">
+                  {{ heading_text }}
+                </span>
+              {%- endif -%}
+
+              {%- if t.text != blank -%}
+                <span class="footer-text__content">
+                  {{ t.text }}
+                </span>
+              {%- endif -%}
+            </div>
+
+          {%- when 'brand-social' -%}
+            {%- assign bs = block.settings -%}
+            {%- assign logo_img = settings.logo -%}
+            {%- if bs.inverse and settings.logo_inverse -%}
+              {%- assign logo_img = settings.logo_inverse -%}
+            {%- endif -%}
+            <div class="footer-brand__block-content footer-menu__block-brand" {{ block.shopify_attributes }}>
+              {%- if bs.show_logo -%}
+                {%- if logo_img -%}
+                  <a
+                    class="footer-logo"
+                    href="{{ routes.root_url }}"
+                    style="
+                      --footer-logo-h: {{ bs.logo_height }}px;
+                      --footer-logo-w: {{ logo_img.width | times: 1.0 | divided_by: logo_img.height | times: bs.logo_height }}px;
+                      {%- if bs.custom_mobile_size -%}
+                        --footer-logo-h-mobile: {{ bs.logo_height_mobile }}px;
+                        --footer-logo-w-mobile: {{ logo_img.width | times: 1.0 | divided_by: logo_img.height | times: bs.logo_height_mobile }}px;
+                      {%- endif -%}
+                    "
+                  >
+                    {{
+                      logo_img
+                      | image_url: width: 3840
+                      | image_tag:
+                        width: logo_img.width,
+                        height: logo_img.height,
+                        widths: '240,352,832,1200,1600,1920,2560,3840',
+                        class: 'footer-logo__img',
+                        alt: shop.name,
+                        sizes: '(min-width: 750px) var(--footer-logo-w), 60vw'
+                    }}
+                  </a>
+                {%- else -%}
+                  <a
+                    class="footer-logo footer-logo--text"
+                    href="{{ routes.root_url }}"
+                    style="
+                      --footer-logo-h: {{ bs.logo_height }}px;
+                      {%- if bs.custom_mobile_size -%}--footer-logo-h-mobile: {{ bs.logo_height_mobile }}px;{%- endif -%}
+                    "
+                  >
+                    {{ shop.name }}
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
+
+              {% if block.settings.show_socials %}
+                <div class="footer-brand__icons">
+                  {% if settings.social_instagram_url != blank %}
+                    <a href="{{ settings.social_instagram_url }}" target="_blank" style="color: white!important">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" fill="currentColor"  d="M13.23 3.492c-.84-.037-1.096-.046-3.23-.046-2.144 0-2.39.01-3.238.055-.776.027-1.195.164-1.487.273a2.43 2.43 0 0 0-.912.593 2.486 2.486 0 0 0-.602.922c-.11.282-.238.702-.274 1.486-.046.84-.046 1.095-.046 3.23 0 2.134.01 2.39.046 3.229.004.51.097 1.016.274 1.495.145.365.319.639.602.913.282.282.538.456.92.602.474.176.974.268 1.479.273.848.046 1.103.046 3.238.046 2.134 0 2.39-.01 3.23-.046.784-.036 1.203-.164 1.486-.273.374-.146.648-.329.921-.602.283-.283.447-.548.602-.922.177-.476.27-.979.274-1.486.037-.84.046-1.095.046-3.23 0-2.134-.01-2.39-.055-3.229-.027-.784-.164-1.204-.274-1.495a2.43 2.43 0 0 0-.593-.913 2.604 2.604 0 0 0-.92-.602c-.284-.11-.703-.237-1.488-.273ZM6.697 2.05c.857-.036 1.131-.045 3.302-.045 1.1-.014 2.202.001 3.302.045.664.014 1.321.14 1.943.374a3.968 3.968 0 0 1 1.414.922c.41.397.728.88.93 1.414.23.622.354 1.279.365 1.942C18 7.56 18 7.824 18 10.005c0 2.17-.01 2.444-.046 3.292-.036.858-.173 1.442-.374 1.943-.2.53-.474.976-.92 1.423a3.896 3.896 0 0 1-1.415.922c-.51.191-1.095.337-1.943.374-.857.036-1.122.045-3.302.045-2.171 0-2.445-.009-3.302-.055-.849-.027-1.432-.164-1.943-.364a4.152 4.152 0 0 1-1.414-.922 4.128 4.128 0 0 1-.93-1.423c-.183-.51-.329-1.085-.365-1.943C2.009 12.45 2 12.167 2 10.004c0-2.161 0-2.435.055-3.302.027-.848.164-1.432.365-1.942a4.44 4.44 0 0 1 .92-1.414 4.18 4.18 0 0 1 1.415-.93c.51-.183 1.094-.33 1.943-.366Zm.427 4.806a4.105 4.105 0 1 1 5.805 5.805 4.105 4.105 0 0 1-5.805-5.805Zm1.882 5.371a2.668 2.668 0 1 0 2.042-4.93 2.668 2.668 0 0 0-2.042 4.93Zm5.922-5.942a.958.958 0 1 1-1.355-1.355.958.958 0 0 1 1.355 1.355Z" clip-rule="evenodd"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_facebook_url != blank %}
+                    <a href="{{ settings.social_facebook_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"viewBox="0 0 20 20">
+                        <path fill="currentColor" d="M18 10.049C18 5.603 14.419 2 10 2c-4.419 0-8 3.603-8 8.049C2 14.067 4.925 17.396 8.75 18v-5.624H6.719v-2.328h2.03V8.275c0-2.017 1.195-3.132 3.023-3.132.874 0 1.79.158 1.79.158v1.98h-1.009c-.994 0-1.303.621-1.303 1.258v1.51h2.219l-.355 2.326H11.25V18c3.825-.604 6.75-3.933 6.75-7.951Z" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_tiktok_url != blank %}
+                    <a href="{{ settings.social_tiktok_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"viewBox="0 0 20 20">
+                        <path fill="currentColor" d="M10.511 1.705h2.74s-.157 3.51 3.795 3.768v2.711s-2.114.129-3.796-1.158l.028 5.606A5.073 5.073 0 1 1 8.213 7.56h.708v2.785a2.298 2.298 0 1 0 1.618 2.205L10.51 1.705Z" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_x_url != blank %}
+                    <a href="{{ settings.social_x_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M7.27301 2.80005L10.8 7.82205L15.218 2.80005H16.986L11.586 8.93905L17.385 17.193H12.727L8.99701 11.883L4.32601 17.193H2.55801L8.21201 10.766L2.61501 2.80005H7.27301ZM13.515 15.925L5.07001 4.10905H6.47501L14.921 15.925H13.515Z" fill="currentColor"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_tumblr_url != blank %}
+                    <a href="{{ settings.social_tumblr_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" d="M11.997 18c-2.26 0-3.954-1.235-3.954-4.198V9.061H6V6.489C8.26 5.867 9.201 3.787 9.314 2h2.344v4.068h2.73V9.06h-2.73v4.128c0 1.235.584 1.667 1.516 1.667h1.318V18h-2.495Z" clip-rule="evenodd"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_youtube_url != blank %}
+                    <a href="{{ settings.social_youtube_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"viewBox="0 0 20 20">
+                        <path fill="currentColor" d="M18.16 5.87c.34 1.309.34 4.08.34 4.08s0 2.771-.34 4.08a2.125 2.125 0 0 1-1.53 1.53c-1.309.34-6.63.34-6.63.34s-5.321 0-6.63-.34a2.125 2.125 0 0 1-1.53-1.53c-.34-1.309-.34-4.08-.34-4.08s0-2.771.34-4.08a2.173 2.173 0 0 1 1.53-1.53C4.679 4 10 4 10 4s5.321 0 6.63.34a2.173 2.173 0 0 1 1.53 1.53ZM8.3 12.5l4.42-2.55L8.3 7.4v5.1Z" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_linkedin_url != blank %}
+                    <a href="{{ settings.social_linkedin_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M16.8411 2H3.2061C2.5539 2 2 2.51581 2 3.15124V16.848C2 17.4842 2.36343 18 3.01562 18H16.6507C17.3036 18 18 17.4842 18 16.848V3.15124C18 2.51581 17.4941 2 16.8411 2ZM8.09524 8.09524H10.2491V9.19314H10.2728C10.6011 8.60114 11.571 8 12.7703 8C15.072 8 15.7143 9.2221 15.7143 11.4857V15.7143H13.4286V11.9025C13.4286 10.8891 13.024 10 12.0777 10C10.9288 10 10.381 10.7779 10.381 12.0549V15.7143H8.09524V8.09524ZM4.28571 15.7143H6.57143V8.09524H4.28571V15.7143ZM6.85714 5.42857C6.85714 6.2179 6.2179 6.85714 5.42857 6.85714C4.63924 6.85714 4 6.2179 4 5.42857C4 4.63924 4.63924 4 5.42857 4C6.2179 4 6.85714 4.63924 6.85714 5.42857Z" fill="currentColor" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_pinterest_url != blank %}
+                    <a href="{{ settings.social_pinterest_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill="currentColor" d="M10 2.01c2.124.01 4.16.855 5.666 2.353a8.087 8.087 0 0 1 1.277 9.68A7.952 7.952 0 0 1 10 18.04a8.164 8.164 0 0 1-2.276-.307c.403-.653.672-1.24.816-1.729l.567-2.2c.134.27.393.5.768.702.384.192.768.297 1.19.297.836 0 1.585-.24 2.248-.72a4.678 4.678 0 0 0 1.537-1.969c.37-.89.554-1.848.537-2.813 0-1.249-.48-2.315-1.43-3.227a5.061 5.061 0 0 0-3.65-1.374c-.893 0-1.729.154-2.478.461a5.023 5.023 0 0 0-3.236 4.552c0 .72.134 1.355.413 1.902.269.538.672.922 1.22 1.152.096.039.182.039.25 0 .066-.028.114-.096.143-.192l.173-.653c.048-.144.02-.288-.105-.432a2.257 2.257 0 0 1-.548-1.565 3.803 3.803 0 0 1 3.976-3.861c1.047 0 1.863.288 2.44.855.585.576.883 1.315.883 2.228 0 .768-.106 1.479-.317 2.122a3.813 3.813 0 0 1-.893 1.556c-.384.384-.836.576-1.345.576-.413 0-.749-.144-1.018-.451-.259-.307-.345-.672-.25-1.085.147-.514.298-1.026.452-1.537l.173-.701c.057-.25.086-.451.086-.624 0-.346-.096-.634-.269-.855-.192-.22-.451-.336-.797-.336-.432 0-.797.192-1.085.595-.288.394-.442.893-.442 1.499.005.374.063.746.173 1.104l.058.144c-.576 2.478-.913 3.938-1.037 4.36-.116.528-.154 1.153-.125 1.863A8.067 8.067 0 0 1 2 10.03c0-2.208.778-4.11 2.343-5.666A7.721 7.721 0 0 1 10 2.001v.01Z" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_vimeo_url != blank %}
+                    <a href="{{ settings.social_vimeo_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" d="M17.995 7.002C17.92 8.457 16.9 10.451 14.935 13c-2.039 2.653-3.763 3.988-5.187 3.988-.87 0-1.605-.81-2.205-2.429L6.33 10.121c-.45-1.62-.93-2.43-1.44-2.43-.12 0-.51.24-1.184.706L3 7.497l2.19-1.95c.989-.869 1.724-1.319 2.218-1.349 1.17-.135 1.89.66 2.16 2.37.3 1.844.495 2.998.6 3.448.344 1.53.704 2.294 1.11 2.294.314 0 .794-.495 1.424-1.5.49-.67.832-1.436 1.004-2.249.09-.87-.255-1.304-1.004-1.304-.36 0-.735.09-1.11.255.735-2.414 2.144-3.584 4.213-3.509 1.545.045 2.265 1.05 2.19 3Z" clip-rule="evenodd"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_snapchat_url != blank %}
+                    <a href="{{ settings.social_snapchat_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" clip-rule="evenodd" d="M17.388 15.3961C17.0368 15.5883 16.6638 15.7377 16.277 15.8411C16.203 16.0711 16.041 16.4051 15.681 16.6541C15.412 16.8314 15.1023 16.9374 14.781 16.9621C14.641 16.9771 14.468 16.9831 14.338 16.9881L14.246 16.9921C13.929 17.0061 13.622 17.0341 13.288 17.1461L13.286 17.1471C13.1699 17.1908 13.0589 17.2471 12.955 17.3151L12.817 17.4001C12.677 17.4871 12.487 17.6051 12.32 17.6981C11.6132 18.1004 10.8123 18.3081 9.99902 18.3001C9.18748 18.3095 8.38819 18.1016 7.68402 17.6981C7.52002 17.6071 7.32902 17.4881 7.18902 17.4011L7.04902 17.3151C6.94206 17.2472 6.82888 17.1896 6.71102 17.1431C6.40005 17.046 6.07675 16.9941 5.75102 16.9891L5.66102 16.9861C5.53102 16.9801 5.35702 16.9731 5.21602 16.9591C5.06602 16.9431 4.67502 16.8991 4.31602 16.6491C4.03469 16.452 3.82624 16.1677 3.72302 15.8401C3.33518 15.7384 2.96161 15.5886 2.61102 15.3941C2.36503 15.2639 2.15065 15.0812 1.98302 14.8591C1.8462 14.674 1.75573 14.4588 1.71919 14.2316C1.68265 14.0044 1.70111 13.7717 1.77302 13.5531C1.87168 13.2633 2.05662 13.0107 2.30302 12.8291C2.44002 12.7251 2.57302 12.6591 2.62602 12.6331C3.85602 12.0291 4.39602 11.2531 4.62202 10.8001L4.44202 10.6821C4.27502 10.5721 4.10002 10.4591 4.00402 10.3911C3.75202 10.2131 3.43202 9.94206 3.22502 9.54106C3.10728 9.31562 3.03865 9.06778 3.02365 8.81389C3.00865 8.55999 3.04763 8.3058 3.13802 8.06806L3.14002 8.06306C3.48402 7.14106 4.34002 6.92306 4.84402 6.92306H4.91402C4.91736 6.69973 4.92836 6.47373 4.94702 6.24506C4.99171 5.17126 5.41096 4.147 6.13202 3.35006L6.13902 3.34306C6.63384 2.80515 7.2385 2.37988 7.91202 2.09606C8.57882 1.81681 9.29737 1.68251 10.02 1.70206C12.292 1.71006 13.542 2.97506 13.875 3.35706C14.5904 4.15241 15.0063 5.17223 15.051 6.24106C15.07 6.46806 15.079 6.69706 15.083 6.91906H15.171C15.692 6.92406 16.517 7.16106 16.855 8.05206L16.86 8.06406C16.9505 8.30257 16.9893 8.5576 16.9738 8.81224C16.9583 9.06688 16.8888 9.31531 16.77 9.54106C16.561 9.94206 16.239 10.2131 15.984 10.3911C15.8512 10.4818 15.7171 10.5708 15.582 10.6581L15.373 10.7961C15.597 11.2461 16.133 12.0221 17.367 12.6231L17.377 12.6271L17.385 12.6311C17.441 12.6601 17.573 12.7281 17.71 12.8341C17.83 12.9271 18.098 13.1571 18.23 13.5581C18.39 14.0511 18.258 14.5211 18.023 14.8501C17.8563 15.0743 17.6423 15.259 17.396 15.3911L17.388 15.3961ZM14.073 10.1281C14.161 10.0451 14.403 9.88006 14.647 9.71806L14.902 9.54906L14.986 9.49406L15.203 9.35006L15.221 9.33706L15.239 9.32506C15.599 9.07506 15.753 8.82106 15.64 8.51406C15.559 8.30006 15.36 8.21906 15.154 8.21906C15.0888 8.21779 15.0236 8.22451 14.96 8.23906C14.823 8.26959 14.6884 8.30969 14.557 8.35906L14.378 8.42706L14.365 8.43206L14.307 8.45506C14.2144 8.49173 14.1317 8.52273 14.059 8.54806C14.0257 8.5594 13.9954 8.56839 13.968 8.57506C13.939 8.58706 13.911 8.58706 13.886 8.58706C13.769 8.58706 13.725 8.53406 13.733 8.39106L13.736 8.34306L13.753 8.07906C13.7682 7.81762 13.7782 7.5559 13.783 7.29406V7.26406C13.7879 6.94943 13.7779 6.63475 13.753 6.32106C13.7268 5.54199 13.4257 4.79735 12.903 4.21906C12.704 3.98906 11.773 3.00206 9.99902 3.00206C9.45656 2.98523 8.91678 3.0848 8.41602 3.29406C7.91602 3.50406 7.46502 3.82106 7.09602 4.22406C6.57318 4.80194 6.27171 5.54621 6.24502 6.32506C6.21242 6.72352 6.20373 7.12357 6.21902 7.52306L6.22902 7.76906C6.23751 7.9612 6.24851 8.15321 6.26202 8.34506C6.26202 8.36373 6.26302 8.38173 6.26502 8.39906C6.27302 8.53406 6.23302 8.59106 6.11102 8.59106L6.03102 8.58306L5.94402 8.55806C5.8585 8.52837 5.77381 8.49635 5.69002 8.46206L5.63602 8.44006L5.56402 8.41106L5.44102 8.36506L5.43302 8.36206C5.28756 8.3079 5.13811 8.2651 4.98602 8.23406C4.93901 8.22702 4.89156 8.22335 4.84402 8.22306C4.63702 8.22306 4.43902 8.30006 4.35802 8.51806C4.24402 8.82506 4.39802 9.07906 4.75502 9.32906L4.84402 9.39006L5.11802 9.57106L5.35602 9.72706C5.59902 9.88806 5.83802 10.0501 5.92502 10.1321C6.10002 10.2971 6.08502 10.4251 6.06502 10.5841L6.06302 10.6041C6.04902 10.7191 5.75902 12.0961 4.13702 13.2451C3.97264 13.3626 3.80242 13.4717 3.62702 13.5721C3.48703 13.653 3.34428 13.729 3.19902 13.8001C3.05802 13.8701 2.81102 14.0171 3.24402 14.2591C3.32802 14.3051 3.40802 14.3454 3.48402 14.3801C3.73102 14.4931 3.94502 14.5541 4.13502 14.6051L4.17002 14.6151C4.22936 14.6297 4.28602 14.6451 4.34002 14.6611C4.48002 14.7031 4.60702 14.7491 4.72202 14.8241C4.88202 14.9281 4.90402 15.0981 4.92502 15.2561C4.94302 15.3891 4.96002 15.5141 5.05802 15.5821C5.17502 15.6641 5.39102 15.6731 5.68102 15.6851C6.05602 15.7001 6.55402 15.7211 7.12402 15.9101C7.41102 16.0071 7.66002 16.1631 7.92402 16.3261C8.43802 16.6481 9.00402 17.0001 9.99902 17.0001C10.999 17.0001 11.571 16.6441 12.086 16.3231C12.347 16.1611 12.594 16.0081 12.874 15.9141C13.446 15.7221 13.947 15.7021 14.322 15.6881C14.611 15.6771 14.825 15.6681 14.939 15.5861C15.04 15.5181 15.057 15.3931 15.074 15.2581C15.095 15.1011 15.118 14.9301 15.28 14.8241C15.396 14.7491 15.524 14.7031 15.668 14.6611L15.868 14.6051C16.0879 14.5494 16.3027 14.4751 16.51 14.3831C16.5941 14.3446 16.6768 14.3032 16.758 14.2591C17.187 14.0171 16.944 13.8651 16.798 13.7911C16.6545 13.7216 16.5134 13.6472 16.375 13.5681L16.365 13.5631C16.1939 13.4638 16.0271 13.3574 15.865 13.2441C14.236 12.0991 13.949 10.7181 13.935 10.5951V10.5931C13.911 10.4301 13.891 10.3001 14.073 10.1281Z" fill="currentColor"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_spotify_url != blank %}
+                    <a href="{{ settings.social_spotify_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M10.3174 2.15792C5.90232 1.98576 2.18119 5.35734 2.00643 9.68876C1.83094 14.0202 5.26836 17.6701 9.68268 17.8423C14.0977 18.0144 17.8181 14.6428 17.9936 10.3114C18.1684 5.98001 14.7317 2.32937 10.3174 2.15792ZM13.6941 13.6558C13.5947 13.8279 13.4009 13.914 13.2122 13.8882C13.1545 13.8803 13.0967 13.8616 13.0426 13.8315C11.9853 13.2411 10.8329 12.8566 9.6176 12.6888C8.40233 12.5209 7.18633 12.579 6.00396 12.8609C5.7473 12.9219 5.48919 12.7677 5.42703 12.5159C5.36488 12.2641 5.52209 12.0108 5.77875 11.9499C7.07884 11.64 8.41549 11.5761 9.75068 11.7605C11.0859 11.9449 12.3523 12.3674 13.5157 13.0166C13.7446 13.145 13.825 13.4305 13.6948 13.6558H13.6941ZM14.7456 11.5955C14.5825 11.891 14.2052 12.0015 13.904 11.8416C12.6668 11.1852 11.3272 10.754 9.92252 10.5603C8.51786 10.3667 7.10955 10.419 5.73561 10.7153C5.66102 10.7311 5.58717 10.7339 5.51551 10.7239C5.26617 10.6895 5.05265 10.5073 4.99562 10.2512C4.92177 9.92262 5.13382 9.59765 5.46871 9.5252C6.98744 9.19737 8.54418 9.13926 10.0958 9.35303C11.6467 9.56681 13.1274 10.0431 14.4948 10.7691C14.7968 10.9291 14.9086 11.2985 14.7456 11.5948V11.5955ZM15.9111 9.27269C15.7576 9.5625 15.438 9.71243 15.1265 9.66939C15.0425 9.65791 14.9598 9.63209 14.8801 9.59191C13.4396 8.85662 11.888 8.37097 10.2684 8.14787C8.64875 7.92477 7.02034 7.97212 5.42923 8.28919C5.01536 8.37169 4.61247 8.10913 4.52838 7.70382C4.44429 7.2978 4.71191 6.90253 5.12504 6.82004C6.88726 6.46925 8.68896 6.41688 10.4812 6.66365C12.2734 6.91043 13.9902 7.44844 15.5857 8.26265C15.9601 8.45346 16.1056 8.90612 15.9111 9.27341V9.27269Z" fill="currentColor" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_threads_url != blank %}
+                    <a href="{{ settings.social_threads_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M13.5643 9.39373C13.4928 9.35946 13.4201 9.32648 13.3466 9.29489C13.2184 6.93398 11.9284 5.58236 9.76225 5.56853C9.75244 5.56847 9.74268 5.56847 9.73287 5.56847C8.43724 5.56847 7.35968 6.12151 6.69645 7.12787L7.88776 7.94508C8.38322 7.19337 9.16079 7.03312 9.73344 7.03312C9.74005 7.03312 9.74669 7.03312 9.75324 7.03318C10.4665 7.03772 11.0047 7.24509 11.353 7.6495C11.6065 7.94391 11.776 8.35076 11.86 8.86422C11.2276 8.75674 10.5438 8.7237 9.81267 8.76561C7.7532 8.88424 6.42921 10.0854 6.51814 11.7544C6.56326 12.601 6.98502 13.3293 7.70568 13.8051C8.31498 14.2073 9.09973 14.404 9.91532 14.3594C10.9924 14.3004 11.8373 13.8895 12.4268 13.138C12.8745 12.5674 13.1577 11.8279 13.2827 10.8962C13.796 11.206 14.1764 11.6136 14.3865 12.1037C14.7437 12.9367 14.7646 14.3056 13.6476 15.4216C12.669 16.3993 11.4926 16.8222 9.71484 16.8353C7.74278 16.8206 6.25134 16.1882 5.28165 14.9555C4.37362 13.8012 3.90434 12.1339 3.88683 9.99995C3.90434 7.86597 4.37362 6.19869 5.28165 5.04439C6.25134 3.81169 7.74276 3.17925 9.71481 3.1646C11.7012 3.17937 13.2186 3.81484 14.2254 5.0535C14.7191 5.66092 15.0913 6.4248 15.3367 7.31545L16.7327 6.94297C16.4353 5.84668 15.9673 4.902 15.3304 4.11854C14.0397 2.53053 12.152 1.71682 9.71968 1.69995H9.70995C7.2826 1.71676 5.41601 2.53357 4.16204 4.12764C3.04617 5.54617 2.47057 7.51995 2.45123 9.99412L2.45117 9.99995L2.45123 10.0058C2.47057 12.4799 3.04617 14.4538 4.16204 15.8723C5.41601 17.4663 7.2826 18.2832 9.70995 18.3H9.71968C11.8777 18.285 13.3989 17.72 14.652 16.468C16.2915 14.83 16.2421 12.7769 15.7018 11.5165C15.3141 10.6127 14.575 9.87858 13.5643 9.39373ZM9.83821 12.8969C8.93559 12.9477 7.99785 12.5426 7.95162 11.6748C7.91734 11.0314 8.40952 10.3134 9.89361 10.2279C10.0636 10.2181 10.2303 10.2133 10.3942 10.2133C10.9333 10.2133 11.4376 10.2657 11.8961 10.3659C11.725 12.5016 10.7219 12.8484 9.83821 12.8969Z" fill="currentColor"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_whatsapp_url != blank %}
+                    <a href="{{ settings.social_whatsapp_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path d="M17.9234 9.63974C17.8487 7.59633 16.9877 5.66079 15.5199 4.23722C14.0521 2.81365 12.0911 2.01212 10.0464 2H10.0078C8.63087 1.99898 7.27744 2.35647 6.08057 3.03729C4.88373 3.71811 3.88476 4.6988 3.18196 5.88287C2.47916 7.06694 2.09675 8.41361 2.07235 9.7903C2.04795 11.167 2.38241 12.5264 3.04282 13.7346L2.34157 17.9308C2.34043 17.9394 2.34113 17.9482 2.34364 17.9565C2.34614 17.9648 2.35039 17.9725 2.3561 17.979C2.3618 17.9856 2.36884 17.9908 2.37673 17.9945C2.38463 17.9981 2.3932 17.9999 2.40188 18H2.41395L6.56432 17.0768C7.63669 17.5916 8.81103 17.8588 10.0006 17.8585C10.0762 17.8585 10.1518 17.8585 10.2274 17.8585C11.2737 17.8286 12.3039 17.5918 13.2582 17.1617C14.2126 16.7316 15.0724 16.1168 15.7879 15.3527C16.5034 14.5886 17.0605 13.6904 17.427 12.7098C17.7935 11.7292 17.9622 10.6858 17.9234 9.63974ZM10.1879 16.4793C10.1252 16.4793 10.0625 16.4793 10.0006 16.4793C8.94927 16.4806 7.91301 16.229 6.97928 15.7459L6.76698 15.6349L3.95235 16.2999L4.47184 13.4523L4.35122 13.2481C3.77509 12.2658 3.46476 11.1504 3.45082 10.0117C3.43687 8.87302 3.71978 7.75031 4.27167 6.75423C4.82358 5.75813 5.62543 4.92298 6.59826 4.33102C7.57109 3.73907 8.68133 3.41074 9.81967 3.37837C9.88293 3.37837 9.94644 3.37837 10.0102 3.37837C11.7289 3.38346 13.3767 4.06351 14.5988 5.27198C15.8208 6.48046 16.5192 8.12065 16.5434 9.8391C16.5677 11.5576 15.9159 13.2168 14.7285 14.4593C13.541 15.7018 11.913 16.4281 10.1952 16.4817L10.1879 16.4793Z" fill="currentColor" />
+                        <path d="M7.24367 6.10129C7.14569 6.1032 7.04909 6.12475 6.95958 6.16467C6.87007 6.20459 6.78947 6.26207 6.72258 6.3337C6.53359 6.52751 6.00525 6.99393 5.97469 7.97343C5.94413 8.95289 6.62849 9.92196 6.72418 10.0579C6.81989 10.1937 8.03257 12.3096 10.0302 13.1676C11.2043 13.6735 11.719 13.7603 12.0527 13.7603C12.1902 13.7603 12.294 13.7458 12.4025 13.7394C12.7684 13.7169 13.5943 13.2939 13.7744 12.8339C13.9546 12.3739 13.9666 11.9718 13.9192 11.8914C13.8718 11.811 13.7415 11.7531 13.5453 11.6501C13.349 11.5472 12.3864 11.0325 12.2055 10.9601C12.1384 10.9289 12.0662 10.9101 11.9924 10.9047C11.9443 10.9072 11.8976 10.9214 11.8562 10.9461C11.8149 10.9707 11.7802 11.0051 11.7551 11.0462C11.5943 11.2464 11.2252 11.6815 11.1013 11.807C11.0743 11.8381 11.0409 11.8632 11.0036 11.8807C10.9662 11.8982 10.9255 11.9076 10.8842 11.9083C10.8081 11.9049 10.7337 11.8849 10.6663 11.8496C10.0832 11.602 9.55156 11.2473 9.09892 10.8041C8.67598 10.3873 8.31716 9.91007 8.03417 9.38799C7.92484 9.18532 8.03417 9.08079 8.13391 8.98591C8.23364 8.89097 8.34057 8.75993 8.4435 8.64649C8.52798 8.54964 8.59838 8.44138 8.65262 8.32484C8.68068 8.27076 8.69486 8.21055 8.69385 8.14964C8.69289 8.08868 8.67678 8.029 8.64697 7.97583C8.59956 7.8745 8.24489 6.87813 8.07844 6.47845C7.94335 6.13667 7.78249 6.12542 7.64175 6.11496C7.52596 6.10692 7.39327 6.1029 7.26057 6.09888H7.24367" fill="currentColor"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_reddit_url != blank %}
+                    <a href="{{ settings.social_reddit_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill="currentColor" d="M16.024 7.512c-.569 0-1.093.192-1.511.514-1.14-.705-2.577-1.148-4.15-1.207v-.007c0-1.054.783-1.929 1.8-2.073a1.772 1.772 0 1 0-.011-.766 2.86 2.86 0 0 0-2.55 2.84v.01c-1.558.065-2.98.508-4.109 1.208a2.481 2.481 0 1 0-2.57 4.21c.083 2.881 3.222 5.198 7.083 5.198 3.86 0 7.004-2.32 7.082-5.202a2.482 2.482 0 0 0-1.064-4.723v-.002Z" />
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_telegram_url != blank %}
+                    <a href="{{ settings.social_telegram_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill="currentColor" fill-rule="evenodd" d="M2.274 9.088c4.677-1.996 7.796-3.312 9.357-3.947 4.455-1.815 5.38-2.13 5.984-2.14.133-.003.43.029.622.182a.657.657 0 0 1 .228.425c.022.123.048.401.027.619-.241 2.484-1.286 8.514-1.818 11.296-.224 1.178-.67 1.43-1.1 1.468-.93.084-1.635-.46-2.537-1.04-1.413-.906-1.932-1.15-3.302-2.034-1.584-1.023-.72-1.558.183-2.476.236-.24 4.37-3.984 4.45-4.316.01-.041-.126-.456-.22-.538-.094-.081-.232-.053-.332-.031-.142.031-2.398 1.492-6.768 4.38-.64.431-1.22.64-1.74.63-.573-.012-1.675-.317-2.494-.578-1.005-.32-1.375-.47-1.306-1.014.036-.283.292-.578.766-.886Z" clip-rule="evenodd"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  {% if settings.social_twitch_url != blank %}
+                    <a href="{{ settings.social_twitch_url }}" target="_blank">
+                      <svg class="footer-brand__icon" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <path fill="currentColor" d="M6.41 2.36 3.7 5.09v9.821h3.25v2.728l2.709-2.728h2.166L16.701 10V2.36H6.41Zm9.208 7.094-2.167 2.183h-2.166l-1.896 1.91v-1.91H6.95V3.452h8.667v6.002Z"/><path d="M12.91 5.362h1.083v3.274H12.91V5.362Zm-2.98 0h1.084v3.274H9.93V5.362Z"/>
+                      </svg>
+                    </a>
+                  {% endif %}
+                  
+                </div>
+              {% endif %}
+
+            </div>
+                
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+    
+    <div class="footer-utilities__content" style="gap: 18px">
+      
+      {% assign s = settings %}
+      {% assign payment_mode = s.payment_mode | default: 'shopify' %}
+      
+      {% liquid
+        assign selected_payment_types = ''
+
+        if s.payments_visa
+          assign selected_payment_types = selected_payment_types | append: 'visa,'
+        endif
+        if s.payments_americanexpress
+          assign selected_payment_types = selected_payment_types | append: 'american_express,'
+        endif
+        if s.payments_elo
+          assign selected_payment_types = selected_payment_types | append: 'elo,'
+        endif
+        if s.payments_mastercard
+          assign selected_payment_types = selected_payment_types | append: 'master,'
+        endif
+        if s.payments_hipercard
+          assign selected_payment_types = selected_payment_types | append: 'hipercard,'
+        endif
+        if s.payments_paypal
+          assign selected_payment_types = selected_payment_types | append: 'paypal,'
+        endif
+        if s.payments_applepay
+          assign selected_payment_types = selected_payment_types | append: 'apple_pay,'
+        endif
+        if s.payments_googlepay
+          assign selected_payment_types = selected_payment_types | append: 'google_pay,'
+        endif
+        if s.payments_samsungpay
+          assign selected_payment_types = selected_payment_types | append: 'samsung_pay,'
+        endif
+        if s.payments_boleto
+          assign selected_payment_types = selected_payment_types | append: 'boleto,'
+        endif
+        if s.payments_pix
+          assign selected_payment_types = selected_payment_types | append: 'pix,'
+        endif
+
+        assign selected_payment_types = selected_payment_types | split: ',' | compact
+      %}
+
+      <ul class="payment-icons__list" role="list" style="justify-content: center; gap: 8px;">
+        {% if payment_mode == 'external' and selected_payment_types.size > 0 %}
+          {%- for type in selected_payment_types -%}
+            <li class="payment-icons__item">{{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}</li>
+          {%- endfor -%}
+        {% else %}
+          {%- for type in shop.enabled_payment_types -%}
+            <li class="payment-icons__item">{{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}</li>
+          {%- endfor -%}
+        {% endif %}
+      </ul>
+
+      <div class="footer__aside-item footer__aside-item--payment">
+        <div class="footer__selos-align">      
+
+          {% if section.settings.selo_ebit %}
+            {% if section.settings.selos_type == 'light' %}<img alt="Ebit" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "ebit-light.webp" | asset_url }}"/>{% endif %}
+            {% if section.settings.selos_type == 'dark' %}<img alt="Ebit" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "ebit.webp" | asset_url }}"/>{% endif %}
+          {% endif %}
+          {% if section.settings.selo_norton %}
+            {% if section.settings.selos_type == 'light' %}<img alt="Norton" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "norton-light.webp" | asset_url }}"/>{% endif %}
+            {% if section.settings.selos_type == 'dark' %}<img alt="Norton" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "norton.webp" | asset_url }}"/>{% endif %}
+          {% endif %}
+          {% if section.settings.selo_reclameaqui %}
+            {% if section.settings.selos_type == 'light' %}<img alt="ReclameAqui" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "reclameaqui.webp" | asset_url }}"/>{% endif %}
+            {% if section.settings.selos_type == 'dark' %}<img alt="ReclameAqui" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "reclameaqui.webp" | asset_url }}"/>{% endif %}
+          {% endif %}
+          {% if section.settings.selo_google %}
+            {% if section.settings.selos_type == 'light' %}<img alt="Google" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "google-light.webp" | asset_url }}"/>{% endif %}
+            {% if section.settings.selos_type == 'dark' %}<img alt="Google" class="footer__selos-height" height="32px" width="auto" loading="lazy" src="{{ "google.webp" | asset_url }}"/>{% endif %}
+          {% endif %}
+          
+        </div>          
+      </div>
+
+      {%- if section.settings.mostrar_mensagemdeaviso -%}
+        <div class="footer-utilities__group-copyright custom-typography" style="{% render 'typography-style', preset: 'custom', settings: s %} font-size:.75rem;">
+          <span class="footer-utilities__text" style="max-width: 880px; display: inline-block">{{ section.settings.aviso_text }}</span>
+        </div>
+      {%- endif -%}
+
+    </div>
+
+    <div class="footer-divider" role="separator" aria-hidden="true"><span class="footer-divider__line"></span></div>
+    
+    <div class="footer-utilities__content">
+      {%- assign s = section.settings -%}
+      <div class="footer-utilities__group-copyright custom-typography" style="{% render 'typography-style', preset: 'custom', settings: s %} font-size:.75rem;">
+        {% assign asset_brand = 'accessibility.theme_by' | t %}
+        <span class="footer-utilities__text">
+          {% assign footer_function_b = header_id_none %}
+          &copy; {{ 'now' | date: '%Y' }}
+          {{ shop.name | link_to: routes.root_url -}}.
+          {% if section.settings.cnpj != blank %}
+            CNPJ: {{ section.settings.cnpj }}.
+          {% endif %}<a href="{{ footer_function_b }}" target="_blank" class="footer-utilities__text-with-icon"><span>{{ asset_brand }}</span></a>{%- if s.show_powered_by -%}. {{ powered_by_link }}{%- endif -%}
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+<style> /* ====== Selos do rodapé — patch de compatibilidade para o tema novo ====== */ /* Mantém tudo centralizado, com quebra de linha correta e sem estourar no mobile */ .flags-and-alert .footer__aside-item--payment, .section .footer__aside-item--payment{ display:flex; justify-content:center; width:100%; } /* Container dos selos */ .flags-and-alert .footer__selos-align, .section .footer__selos-align{ --selo-h: 32px; --selo-gap-x: 24px; --selo-gap-y: 16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap: var(--selo-gap-y) var(--selo-gap-x); max-width: 100%; } /* Reseta imagens para não herdarem width:100% do tema novo */ .flags-and-alert .footer__selos-align img, .section .footer__selos-align img, .flags-and-alert .footer__selos-align .footer__selos-height, .section .footer__selos-align .footer__selos-height{ height: var(--selo-h) !important; width: auto !important; max-width: none !important; display:block; flex: 0 0 auto; object-fit: contain; vertical-align: middle; } /* Evita que algum grid/typography do tema force esticar o bloco */ .flags-and-alert .footer__aside-item, .section .footer__aside-item{ max-width: 100%; } /* Mobile */ @media (max-width: 640px){ .flags-and-alert .footer__selos-align, .section .footer__selos-align{ --selo-h: 28px; --selo-gap-x: 16px; --selo-gap-y: 12px; justify-content: center; } } </style>
+{% stylesheet %}
+
+.footer__content {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-menu__block{
+  display:flex;
+  flex-direction:column;
+  gap: var(--menu-gap, 15px);
+}
+.footer-menu__heading{ margin:0; }
+.footer-menu__list{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap: var(--menu-gap);
+}
+.footer-menu__item{ display:block; }
+.footer-menu__link,
+.footer-submenu__link,
+.footer-text__content {
+  text-decoration:none;
+  opacity:.85;
+}
+.footer-menu__link:hover,
+.footer-submenu__link:hover{
+  opacity:1;
+  text-decoration:underline;
+}
+.footer-submenu__list{
+  list-style:none;
+  margin:.25rem 0 0 1rem;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+  gap: 20px;
+  opacity: .9;
+}
+@media (max-width: 750px){
+  .footer-menu__content{ grid-template-columns: 1fr 1fr; }
+  .footer-brand__block-content{ grid-column: 1 / -1; } 
+}
+
+.footer-brand__block-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.footer-logo {
+  display: inline-flex;
+  height: var(--footer-logo-h);
+  width: var(--footer-logo-w);
+  max-width: 100%;
+}
+.footer-logo__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.footer-logo--text {
+  font-size: var(--footer-logo-h);
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media screen and (max-width: 750px) {
+  .footer-logo {
+    height: var(--footer-logo-h-mobile, var(--footer-logo-h));
+    width: var(--footer-logo-w-mobile, var(--footer-logo-w));
+  }
+  .footer-logo--text {
+    font-size: var(--footer-logo-h-mobile, var(--footer-logo-h));
+  }
+}
+
+.footer-brand__icons {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.footer-brand__icon {
+  opacity: 0.6;
+  width: 30px;
+  height: 30px;
+  transition: all 0.2s ease; 
+  color: var(--color-foreground);
+}
+
+.footer-brand__icon:hover {
+  opacity: 0.9;
+  transform: scale(1.1); 
+}
+
+
+  .footer-menu__content {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 60px;
+    width: 100%;
+  }
+
+@media screen and (min-width: 700px) {
+    .footer-menu__block-brand {
+      flex-shrink: 0;
+    }
+    .footer-menu__block-menu {
+      flex-shrink: 0;
+    }
+    .footer-menu__block-text {
+      flex-shrink: 0;
+    }
+}
+.footer-menu__block-brand, .footer-menu__block-text, .footer-menu__block-newsletter {
+  grid-column: span 2;
+}
+.footer-menu__block-text {
+  max-width: 250px;
+}
+.footer-menu__block-menu {
+  max-width: 250px;
+}
+
+@media screen and (min-width: 1150px) {
+    .footer-menu__block-menu:last-child {
+        margin-inline-end: 40px;
+    }
+}
+
+
+  .footer-utilities__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--gap-lg);
+    padding: 30px 0;
+    width: 100%;
+  } .footer-utilities__content p {
+      margin: 0;
+    }
+    .footer-utilities__text {
+      opacity: .6;
+    }
+    .footer-utilities__text-with-icon {
+      display: inline-flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 5px;
+      width: max-content;
+    }
+
+  .footer-divider {
+    width: 100%;
+    display: block;
+  } .footer-divider__line {
+      display: block;
+      width: 100%;
+      height: 0;
+      border-top: 1px solid var(--color-border);
+      opacity: .5;
+    }
+
+  .footer-payments {
+    width: 100%;
+  }
+  .footer-payments__list {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+  }
+  .footer-payments__item {
+    display: flex;
+    align-items: center;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Rodapé",
+  "class": "section-wrapper",
+  "tag": "footer",
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu",
+      "limit": 4,
+      "settings": [
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+        { "type": "text", "id": "heading", "label": "Título alternativo" },
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Texto",
+      "limit": 4,
+      "settings": [
+        { "type": "text", "id": "heading", "label": "Título", "default": "Título" },
+        { "type": "richtext", "id": "text", "label": "Texto", "default": "<p>Use este campo para descrever os detalhes da sua empresa</p>" },
+      ]
+    },
+
+    {
+      "type": "brand-social",
+      "name": "Marca e redes sociais",
+      "limit": 1,
+      "settings": [
+        { "type": "header", "content": "Logo" },
+        {
+          "type": "checkbox",
+          "id": "show_logo",
+          "label": "Mostrar logo",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "inverse",
+          "label": "Usar logo inverso (se existir)",
+          "default": false,
+          "visible_if": "{{ block.settings.show_logo == true and settings.logo_inverse }}"
+        },
+        {
+          "type": "range",
+          "id": "logo_height",
+          "label": "Altura do logo",
+          "min": 16,
+          "max": 160,
+          "step": 4,
+          "unit": "px",
+          "default": 48,
+          "visible_if": "{{ block.settings.show_logo == true }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "custom_mobile_size",
+          "label": "Tamanho personalizado no mobile",
+          "default": false,
+          "visible_if": "{{ block.settings.show_logo == true }}"
+        },
+        {
+          "type": "range",
+          "id": "logo_height_mobile",
+          "label": "Altura do logo no mobile",
+          "min": 16,
+          "max": 160,
+          "step": 4,
+          "unit": "px",
+          "default": 40,
+          "visible_if": "{{ block.settings.show_logo == true and block.settings.custom_mobile_size == true }}"
+        },
+
+        { "type": "header", "content": "Redes sociais" },
+        { "type": "paragraph", "content": "Configure as redes sociais da sua marca nas [configurações do tema ](/editor?context=theme&category)." },
+        { "type": "checkbox", "id": "show_socials", "label": "Mostrar redes sociais", "default": true },
+
+      ]
+    }
+
+  ],
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:content.size"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "t:options.page"
+        },
+        {
+          "value": "full-width",
+          "label": "t:options.full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "t:settings.height",
+      "options": [
+        {
+          "value": "",
+          "label": "t:options.auto"
+        },
+        {
+          "value": "small",
+          "label": "t:options.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.large"
+        },
+        {
+          "value": "full-screen",
+          "label": "t:options.full_screen"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "header",
+      "content": "t:content.appearance"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "background_media",
+      "label": "t:settings.background_media",
+      "options": [
+        {
+          "value": "none",
+          "label": "t:options.none"
+        },
+        {
+          "value": "image",
+          "label": "t:options.image"
+        },
+        {
+          "value": "video",
+          "label": "t:options.video"
+        }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:settings.video",
+      "visible_if": "{{ section.settings.background_media == 'video' }}"
+    },
+    {
+      "type": "select",
+      "id": "video_position",
+      "label": "t:settings.video_position",
+      "options": [
+        {
+          "value": "cover",
+          "label": "t:options.cover"
+        },
+        {
+          "value": "contain",
+          "label": "t:options.contain"
+        }
+      ],
+      "default": "cover",
+      "visible_if": "{{ section.settings.background_media == 'video' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "background_image",
+      "label": "t:settings.image",
+      "visible_if": "{{ section.settings.background_media == 'image' }}"
+    },
+    {
+      "type": "select",
+      "id": "background_image_position",
+      "label": "t:settings.image_position",
+      "options": [
+        {
+          "value": "cover",
+          "label": "t:options.cover"
+        },
+        {
+          "value": "fit",
+          "label": "t:options.fit"
+        }
+      ],
+      "default": "cover",
+      "visible_if": "{{ section.settings.background_media == 'image' }}"
+    },
+
+{
+  "type": "header",
+  "content": "Selos",
+  "info": "Defina o estilo, e quais selos deverão aparecer."
+},
+{
+  "type": "select",
+  "id": "selos_type",
+  "label": "Estilo",
+  "options": [
+    {
+      "value": "dark",
+      "label": "Escuro"
+    },
+    {
+      "value": "light",
+      "label": "Claro"
+    }
+  ],
+  "default": "dark"
+},
+  {
+    "type": "checkbox",
+    "id": "selo_ebit",
+    "label": "Ebit",
+    "default": true
+  },
+  {
+    "type": "checkbox",
+    "id": "selo_norton",
+    "label": "Norton",
+    "default": true
+  },
+  {
+    "type": "checkbox",
+    "id": "selo_reclameaqui",
+    "label": "ReclameAqui",
+    "default": true
+  },
+  {
+    "type": "checkbox",
+    "id": "selo_google",
+    "label": "Google",
+    "default": true
+  },
+  {
+    "type": "header",
+    "content": "Barra gradiente"
+  },
+  {
+    "type": "checkbox",
+    "id": "mostrar_barra",
+    "label": "Mostrar barra",
+    "default": false
+  },
+  {
+    "type": "color",
+    "id": "background1",
+    "label": "Cor 1",
+    "default": "#00FF48"
+  },
+  {
+    "type": "color",
+    "id": "background2",
+    "label": "Cor 2",
+    "default": "#01C6FF"
+  },
+  {
+    "type": "color",
+    "id": "background3",
+    "label": "Cor 3",
+    "default": "#FFA000"
+  },
+  {
+    "type": "color",
+    "id": "background4",
+    "label": "Cor 4",
+    "default": "#C100BE"
+  },
+  {
+      "type": "header",
+      "content": "Aviso"
+    },
+    {
+      "type": "checkbox",
+      "id": "mostrar_mensagemdeaviso",
+      "label": "Mostrar mensagem",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "aviso_text",
+      "label": "Mensagem",
+      "default": "<p>Preços e condições de pagamento exclusivos para compras neste site oficial, podendo variar com o tempo da oferta.  Evite comprar produtos mais baratos ou de outras lojas, pois você pode estar sendo enganado(a) por um golpista.  Caso você compre os mesmos produtos em outras lojas, não nos responsabilizamos por quaisquer problemas.</p>"
+    },
+{
+  "type": "header",
+  "content": "Marca e copyright"
+},
+{
+  "type": "text",
+  "id": "cnpj",
+  "label": "CNPJ",
+  "default": "00.000.000/0001-00"
+},
+{
+  "type": "checkbox",
+  "id": "show_powered_by",
+  "label": "Mostrar \"Powered by Shopify\"",
+  "default": true
+},
+{
+  "type": "select",
+  "id": "case",
+  "label": "Caixa",
+  "options": [
+    { "value": "none",      "label": "Padrão" },
+    { "value": "uppercase", "label": "Letras maiúsculas" }
+  ],
+  "default": "none"
+},
+
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

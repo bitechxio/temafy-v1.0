@@ -1,0 +1,257 @@
+{%- assign visible_images_count = section.blocks | map: 'settings' | where: 'image' | size -%}
+
+<style>
+  #shopify-section-{{ section.id }} {
+    --dm-container-max: 1200px;
+    --dm-gutter: clamp(16px, 3vw, 28px);
+    --dm-radius: 12px;
+    --dm-shadow: 0 6px 18px rgba(20,20,20,.08);
+    --dm-text: {{ section.settings.text_color | default: '#222222' }};
+    --dm-btn-bg: {{ section.settings.button_background | default: '#111111' }};
+    --dm-btn-text: {{ section.settings.button_text_color | default: '#ffffff' }};
+    --dm-card-bg: #ffffff;
+    --dm-miwt-max-width: 580px;
+    --dm-miwt-images-grid-template:
+      {% if section.settings.images_layout != 'stacked' and visible_images_count > 1 %}
+        repeat({% if visible_images_count == 2 %}1{% else %}2{% endif %}, auto) / minmax(0, 0.75fr) minmax(0, 1fr)
+      {% else %}
+        none
+      {% endif %};
+    --dm-miwt-images-align:
+      {% if section.settings.images_layout == 'collage' and section.settings.collage_images_alignment == 'top' or section.settings.collage_images_alignment == 'shifted' %}
+        start
+      {% else %}
+        center
+      {% endif %};
+    --dm-miwt-main-offset:
+      {% if section.settings.images_layout == 'collage' and section.settings.collage_images_alignment == 'shifted' and visible_images_count > 1 %}
+        {% if visible_images_count == 2 %}40px{% else %}min(145px, 14vw){% endif %}
+      {% else %}
+        0px
+      {% endif %};
+
+    --dm-miwt-image-max: 390px;
+  }
+
+  @media (min-width:1000px){
+    #shopify-section-{{ section.id }}{
+      {% if section.settings.images_layout == 'stacked' or visible_images_count == 1 %}
+        --dm-miwt-max-width: none;
+        --dm-miwt-grid-cols: minmax(0, 0.8fr) minmax(0, 1fr);
+        --dm-miwt-col-gap: 40px;
+        --dm-miwt-align: start;
+      {% else %}
+        --dm-miwt-max-width: 690px;
+      {% endif %}
+    }
+  }
+  @media (min-width:1150px){
+    #shopify-section-{{ section.id }}{
+      --dm-miwt-max-width: none;
+      --dm-miwt-grid-cols:
+        {% if section.settings.images_layout == 'stacked' %}
+          minmax(0, 0.8fr) minmax(0, 1fr)
+        {% else %}
+          minmax(0, {% if visible_images_count == 1 %}max-content{% else %}1fr{% endif %}) minmax(0, 0.7fr)
+        {% endif %};
+      --dm-miwt-col-gap: 48px;
+      --dm-miwt-align: start;
+      --dm-miwt-image-max: 500px;
+    }
+  }
+  @media (min-width:1400px){
+    #shopify-section-{{ section.id }}{
+      --dm-miwt-col-gap: 64px;
+    }
+  }
+
+  #shopify-section-{{ section.id }} .dm-miwt__bg{
+    {% if section.settings.background_gradient != blank %}
+      background: {{ section.settings.background_gradient }};
+    {% elsif section.settings.background != blank %}
+      background: {{ section.settings.background }};
+    {% else %}
+      background: transparent;
+    {% endif %}
+    color: var(--dm-text);
+  }
+  #shopify-section-{{ section.id }} .dm-miwt__container{
+    width: 100%;
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 56px) var(--dm-gutter);
+    {% if section.settings.full_width != true %}
+      max-width: var(--dm-container-max);
+    {% endif %}
+  }
+
+  #shopify-section-{{ section.id }} .dm-miwt{
+    display: grid;
+    gap: clamp(28px, 4vw, 56px) var(--dm-miwt-col-gap, 0px);
+    grid-template-columns: var(--dm-miwt-grid-cols, none);
+    max-width: var(--dm-miwt-max-width);
+    justify-content: center;
+    margin-inline: auto;
+    align-items: center;
+    isolation: isolate;
+  }
+  .dm-miwt__navBtn:hover{ transform: translateY(-1px); background: #f7f7f7; }
+  .dm-miwt__arrow{ display: inline-block; width: 10px; height: 10px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg); }
+  .dm-miwt__arrow--rev{ transform: rotate(-135deg); }
+  @media (max-width:699px){
+    .dm-miwt__navBtn{ width: 40px; height: 40px; }
+  }
+</style>
+
+<div class="dm-miwt__bg">
+  <div class="dm-miwt__container">
+    <div class="dm-miwt" 
+     data-dm-miwt 
+     data-layout="{{ section.settings.images_layout }}"
+     data-section-type="miwt"        
+     data-section-id="{{ section.id }}">
+      {%- comment -%} ============== IMAGES ============== {%- endcomment -%}
+      <div class="dm-miwt__images" data-role="image-list" data-layout="{{ section.settings.images_layout }}">
+        {%- if visible_images_count == 0 -%}
+          {{- 'collection-1' | placeholder_svg_tag: 'placeholder' -}}
+        {%- else -%}
+          {%- if section.settings.images_layout == 'stacked' -%}
+            {%- assign section_blocks_for_images = section.blocks | reverse -%}
+          {%- else -%}
+            {%- assign section_blocks_for_images = section.blocks -%}
+          {%- endif -%}
+          {%- assign first_img_done = false -%}
+          {%- for block in section_blocks_for_images -%}
+            {%- if block.settings.image != blank -%}
+              {%- capture image_id -%}image-{{ block.id }}{%- endcapture -%}
+              {%- if section.settings.images_layout == 'scattered' -%}
+                {%- capture style -%}--image-rotation: {{ block.settings.image_rotation_degrees }}deg;{%- endcapture -%}
+              {%- endif -%}
+              {{-
+                block.settings.image
+                | image_url: width: block.settings.image.width
+                | image_tag:
+                  id: image_id,
+                  loading: 'lazy',
+                  style: style,
+                  sizes: 'min(100vw, 500px)',
+                  widths: '200,300,400,500,600,700,800,900,1000',
+                  class: first_img_done | default: false | unless: true | append: '' 
+              -}}
+              {%- unless first_img_done -%}
+                {%- assign first_img_done = true -%}
+              {%- endunless -%}
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ============== CONTENT ============== {%- endcomment -%}
+      <div class="dm-miwt__content">
+        <div class="dm-miwt__list" data-role="content-list">
+          {%- assign slides_count = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.settings.subheading != blank or block.settings.title != blank or block.settings.content != blank -%}
+              <article class="dm-miwt__slide{% if slides_count == 0 %} is-selected{% endif %}" {% if block.settings.image != blank %} image-id="image-{{ block.id }}"{% endif %} {{ block.shopify_attributes }}>
+                {%- if block.settings.subheading != blank -%}
+                  <p class="dm-miwt__sub">{{ block.settings.subheading | escape }}</p>
+                {%- endif -%}
+                {%- if block.settings.title != blank -%}
+                  <h2 class="dm-miwt__title">{{ block.settings.title }}</h2>
+                {%- endif -%}
+                <div class="dm-miwt__rich">
+                  {{- block.settings.content -}}
+                </div>
+                {%- if block.settings.button_text != blank -%}
+                  <div class="dm-miwt__buttons">
+                    <a class="dm-btn" href="{{ block.settings.button_url | default: '#' | escape }}">{{ block.settings.button_text | escape }}</a>
+                  </div>
+                {%- endif -%}
+              </article>
+              {%- assign slides_count = slides_count | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- if slides_count > 1 -%}
+          <div class="dm-miwt__nav" aria-label="Navegação de itens">
+            <button class="dm-miwt__navBtn" type="button" data-prev aria-label="{{ 'accessibility.slideshow_previous' | t }}">
+              <span class="dm-miwt__arrow dm-miwt__arrow--rev"></span>
+            </button>
+            <button class="dm-miwt__navBtn" type="button" data-next aria-label="{{ 'accessibility.slideshow_next' | t }}">
+              <span class="dm-miwt__arrow"></span>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% schema %}
+{
+  "name": "Várias imagens com texto",
+  "max_blocks": 3,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Largura total",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "images_layout",
+      "label": "Layout das imagens",
+      "options": [
+        { "value": "stacked", "label": "Empilhadas" },
+        { "value": "collage", "label": "Colagem" },
+        { "value": "scattered", "label": "Espalhadas" }
+      ],
+      "default": "stacked"
+    },
+    {
+      "type": "select",
+      "id": "collage_images_alignment",
+      "label": "Alinhamento das imagens na colagem",
+      "options": [
+        { "value": "top", "label": "Topo" },
+        { "value": "middle", "label": "Meio" },
+        { "value": "shifted", "label": "Deslocado" }
+      ],
+      "default": "middle"
+    },
+    { "type": "header", "content": "Cores" },
+    { "type": "color", "id": "background", "label": "Fundo" },
+    { "type": "color_background", "id": "background_gradient", "label": "Gradiente de fundo" },
+    { "type": "color", "id": "text_color", "label": "Texto" },
+    { "type": "color", "id": "button_background", "label": "Fundo do botão" },
+    { "type": "color", "id": "button_text_color", "label": "Texto do botão" }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Imagem", "info": "1000 x 1200px .jpg recomendado" },
+        { "type": "range", "id": "image_rotation_degrees", "min": -15, "max": 15, "step": 0.5, "unit": "deg", "label": "Rotação da imagem", "info": "Apenas no layout \"Espalhadas\".", "default": 0 },
+        { "type": "text", "id": "subheading", "label": "Subtítulo" },
+        { "type": "text", "id": "title", "label": "Título", "default": "Imagem com texto" },
+        { "type": "richtext", "id": "content", "label": "Conteúdo", "default": "<p>Use este texto para compartilhar informações sobre sua marca com seus clientes. Descreva um produto, compartilhe anúncios ou dê boas-vindas aos clientes em sua loja.</p>" },
+        { "type": "url", "id": "button_url", "label": "URL do botão" },
+        { "type": "text", "id": "button_text", "label": "Texto do botão" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Várias imagens com texto",
+      "category": "Tudo",
+      "blocks": [
+        { "type": "item", "settings": { "title": "Título 1", "image_rotation_degrees": -2 } },
+        { "type": "item", "settings": { "title": "Título 2", "image_rotation_degrees": 1.5 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

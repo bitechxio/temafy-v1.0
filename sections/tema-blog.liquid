@@ -1,0 +1,69 @@
+
+{% schema %}
+{
+  "name": "Blog — Em breve",
+  "tag": "section",
+  "class": "dm-blog-section",
+  "max_blocks": 2,
+  "settings": [
+    { "type": "checkbox", "id": "full_width", "label": "Largura total", "default": false },
+    { "type": "range", "id": "container_width", "label": "Largura máxima (conteúdo)", "min": 800, "max": 1600, "step": 10, "unit": "px", "default": 1200 },
+
+    { "type": "header", "content": "Cores gerais" },
+    { "type": "color", "id": "background", "label": "Fundo da seção", "default": "rgba(0,0,0,0)" },
+    { "type": "color", "id": "text_color", "label": "Texto padrão" },
+    { "type": "color", "id": "heading_color", "label": "Título" },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "gap", "label": "Espaço entre itens", "min": 8, "max": 48, "step": 2, "unit": "px", "default": 24 },
+    { "type": "range", "id": "radius", "label": "Raio dos cantos", "min": 0, "max": 40, "step": 1, "unit": "px", "default": 24 },
+
+    { "type": "header", "content": "Texto do cabeçalho" },
+    { "type": "text", "id": "subheading", "label": "Subtítulo" },
+    { "type": "text", "id": "title", "label": "Título", "default": "Publicações no blog" },
+    { "type": "richtext", "id": "content", "label": "Conteúdo" },
+    { "type": "url", "id": "link_url", "label": "URL do link" },
+    { "type": "text", "id": "link_text", "label": "Texto do link", "default": "Ver tudo" },
+
+    { "type": "header", "content": "Exibição dos cards" },
+    { "type": "checkbox", "id": "show_excerpt", "label": "Mostrar excerto", "default": true },
+    { "type": "checkbox", "id": "show_date", "label": "Mostrar data", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "Mostrar autor", "default": false },
+    { "type": "checkbox", "id": "show_comments_count", "label": "Mostrar contagem de comentários", "default": false },
+    { "type": "checkbox", "id": "show_category", "label": "Mostrar categoria", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "blog",
+      "name": "Blog (lista)",
+      "settings": [
+        { "type": "blog", "id": "blog", "label": "Blog" },
+        { "type": "range", "id": "posts_count", "min": 2, "max": 6, "label": "Publicações para mostrar", "default": 3 },
+        { "type": "checkbox", "id": "stack_items", "label": "Empilhar no celular", "default": false }
+      ]
+    },
+    {
+      "type": "article",
+      "name": "Publicação em destaque",
+      "settings": [
+        { "type": "article", "id": "article", "label": "Publicação" },
+        { "type": "color", "id": "background", "label": "Fundo do cartão" },
+        { "type": "color", "id": "text_color", "label": "Texto do cartão" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog — Em breve",
+      "category": "Tudo",
+      "blocks": [{ "type": "blog" }]
+    },
+    {
+      "name": "Blog destaque — Breve",
+      "category": "Tudo",
+      "settings": { "title": "", "link_text": "" },
+      "blocks": [{ "type": "article" }]
+    }
+  ]
+}
+{% endschema %}

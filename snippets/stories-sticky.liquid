@@ -1,0 +1,788 @@
+{%- assign story_sticky_id = 'story-sticky-' | append: section.id | append: '-' | append: block.id -%}
+
+{%- assign story_video_src_1 = '' -%}
+{%- if block.settings.video and block.settings.video.sources and block.settings.video.sources.size > 0 -%}
+  {%- assign mp4_src_1 = block.settings.video.sources | where: 'format', 'mp4' | first -%}
+  {%- assign story_video_src_1 = mp4_src_1.url | default: block.settings.video.sources.first.url -%}
+{%- endif -%}
+
+{%- assign story_video_src_2 = '' -%}
+{%- if block.settings.video_2 and block.settings.video_2.sources and block.settings.video_2.sources.size > 0 -%}
+  {%- assign mp4_src_2 = block.settings.video_2.sources | where: 'format', 'mp4' | first -%}
+  {%- assign story_video_src_2 = mp4_src_2.url | default: block.settings.video_2.sources.first.url -%}
+{%- endif -%}
+
+{%- assign story_video_src_3 = '' -%}
+{%- if block.settings.video_3 and block.settings.video_3.sources and block.settings.video_3.sources.size > 0 -%}
+  {%- assign mp4_src_3 = block.settings.video_3.sources | where: 'format', 'mp4' | first -%}
+  {%- assign story_video_src_3 = mp4_src_3.url | default: block.settings.video_3.sources.first.url -%}
+{%- endif -%}
+
+{%- assign videos_json = '[' -%}
+{%- assign first_added = false -%}
+{%- if story_video_src_1 != blank -%}
+  {%- assign videos_json = videos_json | append: story_video_src_1 | json -%}
+  {%- assign first_added = true -%}
+{%- endif -%}
+{%- if story_video_src_2 != blank -%}
+  {%- if first_added -%}
+    {%- assign videos_json = videos_json | append: ',' -%}
+  {%- endif -%}
+  {%- assign videos_json = videos_json | append: story_video_src_2 | json -%}
+  {%- assign first_added = true -%}
+{%- endif -%}
+{%- if story_video_src_3 != blank -%}
+  {%- if first_added -%}
+    {%- assign videos_json = videos_json | append: ',' -%}
+  {%- endif -%}
+  {%- assign videos_json = videos_json | append: story_video_src_3 | json -%}
+  {%- assign first_added = true -%}
+{%- endif -%}
+{%- assign videos_json = videos_json | append: ']' -%}
+
+
+<div
+  id="{{ story_sticky_id }}"
+  style="pointer-events: auto;"
+  class="story-sticky_overlay story-sticky_overlay--{{ block.settings.align }}"
+  data-videos='{{ videos_json | escape }}'
+>
+    <div class="story-sticky_ring">
+        <div class="story-sticky_video">
+            <video class="story-sticky_video-el"
+                muted
+                playsinline
+                autoplay
+                loop
+                preload="metadata"
+                {% if block.settings.story_poster %}poster="{{ block.settings.story_poster | image_url: width: 360 }}"{% endif %}>
+                {% if story_video_src_1 != blank %}
+                    <source src="{{ story_video_src_1 }}" type="video/mp4">
+                {% endif %}
+            </video>
+        </div>
+        <button class="button button-unstyled close-button close-button_ring" type="button" aria-label="Fechar pop-up">
+            {{ 'icon-close.svg' | inline_asset_content }}
+        </button>
+    </div>
+</div>
+
+<script src="{{ 'dialog.js' | asset_url }}" type="module"></script>
+
+<dialog-component
+  id="{{ story_sticky_id }}-dlg"
+  style="pointer-events: auto"
+  class="popup-link story-video-modal"
+>
+  <button
+    id="{{ story_sticky_id }}-trigger"
+    type="button"
+    class="visually-hidden"
+    on:click="/showDialog"
+    aria-haspopup="dialog"
+    aria-controls="{{ story_sticky_id }}-dialog"
+  >Open</button>
+
+  <dialog
+    ref="dialog"
+    id="{{ story_sticky_id }}-dialog"
+    class="stories-sticky__dialog popup-link__content dialog-modal color-{{ settings.popover_color_scheme }}"
+    scroll-lock
+  >
+    <div class="stories-sticky__overlay-content">
+        <div class="stories-sticky__overlay-header">
+            <div style="display: flex; flex-direction: row; align-items: center; width: 100%; gap: 4px;">
+              {% assign story_index = 0 %}
+
+              {% if story_video_src_1 != blank %}
+                <div
+                  class="story-progress-segment"
+                  data-story-index="{{ story_index }}"
+                  style="background-color: #ffffff40; width: 100%; height: 3px; border-radius: calc(var(--rounded-layout) + 4px); position: relative; overflow: hidden;"
+                >
+                  <div
+                    class="story-progress-fill"
+                    style="background-color: white; width: 0%; height: 100%; position: absolute; left: 0; top: 0;"
+                  ></div>
+                </div>
+                {% assign story_index = story_index | plus: 1 %}
+              {% endif %}
+
+              {% if story_video_src_2 != blank %}
+                <div
+                  class="story-progress-segment"
+                  data-story-index="{{ story_index }}"
+                  style="background-color: #ffffff40; width: 100%; height: 3px; border-radius: calc(var(--rounded-layout) + 4px); position: relative; overflow: hidden;"
+                >
+                  <div
+                    class="story-progress-fill"
+                    style="background-color: white; width: 0%; height: 100%; position: absolute; left: 0; top: 0;"
+                  ></div>
+                </div>
+                {% assign story_index = story_index | plus: 1 %}
+              {% endif %}
+
+              {% if story_video_src_3 != blank %}
+                <div
+                  class="story-progress-segment"
+                  data-story-index="{{ story_index }}"
+                  style="background-color: #ffffff40; width: 100%; height: 3px; border-radius: calc(var(--rounded-layout) + 4px); position: relative; overflow: hidden;"
+                >
+                  <div
+                    class="story-progress-fill"
+                    style="background-color: white; width: 0%; height: 100%; position: absolute; left: 0; top: 0;"
+                  ></div>
+                </div>
+              {% endif %}
+            </div>
+            <div style="display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;">
+
+                <div style="display:flex; flex-direction:row; gap:8px">
+                    {% if block.settings.user_photo != blank %}
+                        <div
+                            class="stories-sticky__user-photo"
+                            style="background-image:url('{{ block.settings.user_photo | image_url: width: 72 }}');"
+                        >
+                        </div>
+                    {% endif %}
+                    
+                    <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                        <div style="display:flex; flex-direction:row; gap:4px; align-items:center">
+                          <p class="font-weight: bold">{{ block.settings.user_name | escape }}</p>
+                          <svg aria-label="Verificado" fill="white" height="12" role="img" viewBox="0 0 40 40" width="12"><title>Verificado</title><path d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.232-5.6h6.162v-6.01L40 25.359 36.905 20 40 14.641l-5.248-3.03v-6.46h-6.419L25.358 0l-5.36 3.094Zm7.415 11.225 2.254 2.287-11.43 11.5-6.835-6.93 2.244-2.258 4.587 4.581 9.18-9.18Z" fill-rule="evenodd"></path></svg>
+                        </div>
+                        <p style="line-height:1; font-size:var(--text-sm); ">áudio original</p>
+                    </div>
+                </div>
+
+                <div style="display: flex; flex-direction: row; align-items: center; width: max-content">
+                    <button class="button button-unstyled stories-ctrl" data-action="pause" aria-label="Pausar story">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px;"><path fill-rule="evenodd" d="M6.75 5.25a.75.75 0 0 1 .75-.75H9a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H7.5a.75.75 0 0 1-.75-.75V5.25Zm7.5 0A.75.75 0 0 1 15 4.5h1.5a.75.75 0 0 1 .75.75v13.5a.75.75 0 0 1-.75.75H15a.75.75 0 0 1-.75-.75V5.25Z" clip-rule="evenodd" /></svg>
+                    </button>
+                    <button class="button button-unstyled stories-ctrl" data-action="play" aria-label="Reproduzir story" hidden>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px;"><path fill-rule="evenodd" d="M4.5 5.653c0-1.427 1.529-2.33 2.779-1.643l11.54 6.347c1.295.712 1.295 2.573 0 3.286L7.28 19.99c-1.25.687-2.779-.217-2.779-1.643V5.653Z" clip-rule="evenodd" /></svg>
+                    </button>
+
+                    <button class="button button-unstyled stories-ctrl" data-action="mute" aria-label="Desativar som" hidden>
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px;"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM18.584 5.106a.75.75 0 0 1 1.06 0c3.808 3.807 3.808 9.98 0 13.788a.75.75 0 0 1-1.06-1.06 8.25 8.25 0 0 0 0-11.668.75.75 0 0 1 0-1.06Z" /><path d="M15.932 7.757a.75.75 0 0 1 1.061 0 6 6 0 0 1 0 8.486.75.75 0 0 1-1.06-1.061 4.5 4.5 0 0 0 0-6.364.75.75 0 0 1 0-1.06Z" /></svg>
+                    </button>
+                    <button class="button button-unstyled stories-ctrl" data-action="unmute" aria-label="Ativar som">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px;"><path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 0 0 1.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.659 1.905h1.93l4.5 4.5c.945.945 2.561.276 2.561-1.06V4.06ZM17.78 9.22a.75.75 0 1 0-1.06 1.06L18.44 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06l1.72-1.72 1.72 1.72a.75.75 0 1 0 1.06-1.06L20.56 12l1.72-1.72a.75.75 0 1 0-1.06-1.06l-1.72 1.72-1.72-1.72Z" /></svg>
+                    </button>
+                    <button
+                      type="button"
+                      ref="closeButton"
+                      on:click="/closeDialog"
+                      class="button button-unstyled stories-ctrl close-button"
+                      aria-label="{{ 'accessibility.close_dialog' | t }}"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px;"><path fill-rule="evenodd" d="M5.47 5.47a.75.75 0 0 1 1.06 0L12 10.94l5.47-5.47a.75.75 0 1 1 1.06 1.06L13.06 12l5.47 5.47a.75.75 0 1 1-1.06 1.06L12 13.06l-5.47 5.47a.75.75 0 0 1-1.06-1.06L10.94 12 5.47 6.53a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+        <div class="stories-sticky__overlay-control">
+          <button
+            class="button button-unstyled story-nav story-nav--prev"
+            type="button"
+            data-story-nav="prev"
+            style="width: 100%; height: 100%; grid-column: span 1; opacity: 0;"
+          ></button>
+
+          <button
+            class="button button-unstyled story-nav story-nav--next"
+            type="button"
+            data-story-nav="next"
+            style="width: 100%; height: 100%; grid-column: span 1; opacity: 0;"
+          ></button>
+        </div>
+        <div class="stories-sticky__overlay-footer">
+
+        </div>
+    </div>
+    <style>
+        .stories-sticky__overlay-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            color: white;
+        }
+        .stories-sticky__overlay-header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-image: linear-gradient(to bottom,rgba(0, 0, 0, 0.7), transparent);
+            height: max-content;
+            width: 100%;
+            padding: 14px;
+        }
+        .stories-sticky__overlay-control {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            height: 100%;
+            width: 100%;
+            z-index: var(--layer-sticky);
+        }
+        .stories-sticky__overlay-footer {
+        }
+        .stories-sticky__user-photo {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            min-height: 36px;
+            background-color: white;
+            background-position: center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 320px;
+        }
+        .stories-ctrl {
+          padding: 6px;
+          display:inline-flex;
+          align-items:center;
+          justify-content:center;
+          color:#fff;
+          cursor: pointer;
+          position: initial;
+          width: max-content;
+          height: max-content;
+          z-index: var(--layer-flat);
+        }
+        .stories-ctrl svg {
+          width: 20px;
+          height: 20px;
+        }
+        .stories-ctrl:hover {
+          opacity: 0.8;
+        }
+        .stories-ctrl[hidden] {
+          display:none !important;
+        }
+    </style>
+
+    <div class="story-video-wrap">
+      <video
+        class="story-modal__video"
+        playsinline
+        preload="auto"
+        controlslist="nodownload noplaybackrate noremoteplayback"
+        disablepictureinpicture
+      ></video>
+    </div>
+
+  </dialog>
+</dialog-component>
+
+<style>
+    .stories-sticky__dialog {
+        aspect-ratio: 9 / 16;
+        padding: 0;
+        max-width: 90vw;
+        width: 400px;
+        max-height: 90vh;
+        height: auto;
+        overflow: hidden;
+        background-color: #000000;
+    }
+    @media (max-width: 750px) {
+      .stories-sticky__dialog {
+        width: 100%;
+      }
+    }
+    .story-sticky_overlay {
+        display: flex;
+        flex-direction: row;
+        width: max-content;
+        cursor: pointer;
+        padding: 24px;
+        opacity: 0;
+        transform: translateX(-24px);
+
+        transition: opacity .3s ease-out, transform .3s ease-out;
+    }
+    .story-sticky_overlay.is-visible {
+        opacity: 1;
+        transform: translateX(0);
+        pointer-events: auto;
+    }
+    @media (max-width: 750px) {
+        .story-sticky_overlay {
+            padding: 12px;
+        }
+    }
+    .story-sticky_ring {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      border-radius: var(--rounded-layout);
+      width: 118px;
+      min-width: 118px;
+      height: 172px;
+      min-height: 172px;
+      box-shadow: 0 6px 14px 2px rgba(var(--color-foreground-rgb) / .04);
+      transition: all .15s ease-in-out;
+      position: relative;
+    }
+    .close-button_ring {
+      position: absolute;
+      left: -6px;
+      top: -6px;
+      width: 26px;
+      height: 26px;
+      padding: 8px;
+      background-color: var(--color-background);
+      color: var(--color-foreground);
+      border: 1px solid rgba(var(--color-foreground-rgb) / .04);
+    }
+    .close-button_ring:hover {
+      background-color: var(--color-background);
+      opacity: 1;
+    }
+    .story-sticky_video {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      border-radius: var(--rounded-layout);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--color-background);
+      border: 4px solid var(--color-background);
+    }
+    
+    .story-video-wrap {
+      margin: -1px;
+    }
+
+    .story-sticky_video-el{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      pointer-events:none;
+    }
+
+    .story-modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      z-index:100;
+    }
+    
+    .story-modal.is-open {
+      display:grid;
+      place-items:center;
+    }
+    
+    .story-modal__backdrop{
+      position:absolute;
+      inset:0;
+      background:rgba(0,0,0,.6);
+    }
+    .story-modal__content{
+      position:relative;
+      width:min(320px,82vw);
+      aspect-ratio:9/16;
+      background:#000;
+      border-radius:0;
+      overflow:hidden;
+      box-shadow:0 18px 48px rgba(0,0,0,.3);
+    }
+    .story-modal__video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .story-modal__close {
+      position:absolute;
+      top:8px;
+      right:8px;
+      background:rgba(0,0,0,.6);
+      color:#fff;
+      border-radius:999px;
+      padding:6px;
+    }
+
+    @media (max-width: 750px) {
+      .stories-ctrl[data-action="mute"],
+      .stories-ctrl[data-action="unmute"] {
+        display: none !important;
+      }
+    }
+
+.story-progress-fill {
+  transition: none;
+}
+
+.story-progress-fill.animate {
+  transition: width .4s ease-out;
+}
+    
+</style>
+
+<script>
+(function(){
+  const root = document.getElementById({{ story_sticky_id | json }});
+  if (!root) return;
+
+  const ring       = root.querySelector('.story-sticky_ring');
+  const thumbVideo = root.querySelector('.story-sticky_video-el');
+  const closeFab   = root.querySelector('.close-button_ring');
+
+  const triggerBtn = document.getElementById({{ story_sticky_id | append: '-trigger' | json }});
+  const dialogEl   = document.getElementById({{ story_sticky_id | append: '-dialog' | json }});
+  const modalVideo = dialogEl ? dialogEl.querySelector('.story-modal__video') : null;
+  const progressBars = dialogEl ? Array.from(dialogEl.querySelectorAll('.story-progress-fill')) : [];
+
+  const playBtn    = dialogEl ? dialogEl.querySelector('[data-action="play"]')    : null;
+  const pauseBtn   = dialogEl ? dialogEl.querySelector('[data-action="pause"]')   : null;
+  const muteBtn    = dialogEl ? dialogEl.querySelector('[data-action="mute"]')    : null;
+  const unmuteBtn  = dialogEl ? dialogEl.querySelector('[data-action="unmute"]')  : null;
+
+  // helper pra definir largura com ou sem animação
+  const setBarWidth = (bar, width, animated = false) => {
+    if (!bar) return;
+
+    if (animated) {
+      if (!bar.classList.contains('animate')) {
+        bar.classList.add('animate');
+      }
+    } else {
+      if (bar.classList.contains('animate')) {
+        bar.classList.remove('animate');
+        void bar.offsetWidth; // força reflow pra não animar
+      }
+    }
+
+    bar.style.width = width;
+  };
+
+  const getInlineSrc = () => {
+    try {
+      if (thumbVideo && thumbVideo.currentSrc) return thumbVideo.currentSrc;
+      const sourceEl = thumbVideo && thumbVideo.querySelector('source');
+      if (sourceEl && sourceEl.src) return sourceEl.src;
+    } catch(e){}
+    return '';
+  };
+
+  // stories vindos DIRETAMENTE do Liquid, sem depender de data-videos
+  let stories = [
+    {% if story_video_src_1 != blank %}{{ story_video_src_1 | json }}{% endif %}
+    {% if story_video_src_2 != blank %}{% if story_video_src_1 != blank %},{% endif %}{{ story_video_src_2 | json }}{% endif %}
+    {% if story_video_src_3 != blank %}{% if story_video_src_1 != blank or story_video_src_2 != blank %},{% endif %}{{ story_video_src_3 | json }}{% endif %}
+  ].filter(Boolean);
+
+  // fallback: se por algum motivo não veio nada, usa o vídeo inline do thumb
+  if (!stories.length) {
+    const inline = getInlineSrc();
+    if (inline) {
+      stories = [inline];
+    }
+  }
+
+  // se só tem 1 vídeo mas várias barrinhas, replica (caso de usar 1 vídeo em 3 "stories")
+  if (stories.length === 1 && progressBars.length > 1) {
+    const base = stories[0];
+    stories = Array(progressBars.length).fill(base);
+  }
+
+  if (!stories.length) {
+    setTimeout(() => {
+      root.classList.add('is-visible');
+    }, 2000);
+    return;
+  }
+
+  let currentIndex = 0;
+  let hasAutoAdvancedForCurrent = false;
+
+  const setPlayState = (isPlaying) => {
+    if (!playBtn || !pauseBtn) return;
+    if (isPlaying) {
+      playBtn.hidden  = true;
+      pauseBtn.hidden = false;
+    } else {
+      playBtn.hidden  = false;
+      pauseBtn.hidden = true;
+    }
+  };
+
+  const setMuteState = (isMuted) => {
+    if (!muteBtn || !unmuteBtn || !modalVideo) return;
+    modalVideo.muted  = !!isMuted;
+    modalVideo.volume = 1;
+    if (isMuted) {
+      muteBtn.hidden   = true;
+      unmuteBtn.hidden = false;
+    } else {
+      muteBtn.hidden   = false;
+      unmuteBtn.hidden = true;
+    }
+  };
+
+  const resetProgress = () => {
+    if (!progressBars.length) return;
+    progressBars.forEach((bar, idx) => {
+      if (idx < currentIndex) {
+        setBarWidth(bar, '100%', false); // já vistos: 100% instantâneo
+      } else if (idx === currentIndex) {
+        setBarWidth(bar, '0%', false);   // atual começa em 0 sem animar
+      } else {
+        setBarWidth(bar, '0%', false);   // futuros: 0 sem animar
+      }
+    });
+  };
+
+  const setStoryIndex = (index) => {
+    if (!modalVideo || !stories.length) return;
+    if (index < 0 || index >= stories.length) return;
+
+    currentIndex = index;
+    hasAutoAdvancedForCurrent = false;
+
+    modalVideo.loop = false;
+    modalVideo.src = stories[currentIndex];
+    modalVideo.load();
+    modalVideo.currentTime = 0;
+
+    resetProgress();
+  };
+
+  if (modalVideo) {
+    modalVideo.controls = false;
+    modalVideo.playsInline = true;
+    modalVideo.setAttribute('playsinline', '');
+    modalVideo.loop = false;
+    setMuteState(false);
+    setPlayState(false);
+  }
+
+  const playModal = () => {
+    if (!modalVideo) return;
+    try {
+      const p = modalVideo.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => setPlayState(true)).catch(() => setPlayState(false));
+      } else {
+        setPlayState(!modalVideo.paused);
+      }
+    } catch(e){}
+  };
+
+  const pauseModal = () => {
+    try {
+      modalVideo && modalVideo.pause();
+      setPlayState(false);
+    } catch(e){}
+  };
+
+  const updateProgress = () => {
+    if (!modalVideo || !progressBars.length || !stories.length) return;
+    const duration = modalVideo.duration || 0;
+    if (!duration || isNaN(duration)) return;
+
+    const percent = (modalVideo.currentTime / duration) * 100;
+    const safePercent = Math.min(Math.max(percent, 0), 100);
+
+    progressBars.forEach((bar, idx) => {
+      if (idx < currentIndex) {
+        // anteriores: 100% sem animar
+        setBarWidth(bar, '100%', false);
+      } else if (idx === currentIndex) {
+        // atual: animado
+        setBarWidth(bar, `${safePercent}%`, true);
+      } else {
+        // próximos: 0 sem animar
+        setBarWidth(bar, '0%', false);
+      }
+    });
+
+    // auto next baseado no progresso
+    if (percent >= 98 && !hasAutoAdvancedForCurrent) {
+      hasAutoAdvancedForCurrent = true;
+
+      if (currentIndex < stories.length - 1) {
+        setStoryIndex(currentIndex + 1);
+        playModal();
+      } else {
+        const currentBar = progressBars[currentIndex];
+        if (currentBar) setBarWidth(currentBar, '100%', false); // força 100% sem animação
+        pauseModal();
+      }
+    }
+  };
+
+  const handleStoryEnded = () => {
+    if (currentIndex < stories.length - 1) {
+      setStoryIndex(currentIndex + 1);
+      playModal();
+    } else {
+      if (progressBars[currentIndex]) {
+        setBarWidth(progressBars[currentIndex], '100%', false); // sem animação
+      }
+      pauseModal();
+    }
+  };
+
+  const playThumb  = () => { try { thumbVideo && thumbVideo.play(); } catch(e){} };
+  const pauseThumb = () => { try { thumbVideo && thumbVideo.pause(); } catch(e){} };
+
+  const prevBtn = dialogEl ? dialogEl.querySelector('[data-story-nav="prev"]') : null;
+  const nextBtn = dialogEl ? dialogEl.querySelector('[data-story-nav="next"]') : null;
+
+  const goToStory = (index) => {
+    if (!stories.length || !modalVideo) return;
+    if (index < 0 || index >= stories.length) return;
+
+    setStoryIndex(index);
+    playModal();
+  };
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentIndex > 0) {
+        goToStory(currentIndex - 1);
+      } else {
+        // se quiser loopar, pode chamar:
+        // goToStory(stories.length - 1);
+      }
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentIndex < stories.length - 1) {
+        // ainda tem próximo: navega normalmente
+        goToStory(currentIndex + 1);
+      } else {
+        // JÁ ESTÁ NO ÚLTIMO STORY E CLICOU "PRÓXIMO"
+        const currentBar = progressBars[currentIndex];
+
+        // joga o vídeo pro fim pra garantir 100% de progresso "real"
+        if (modalVideo && !isNaN(modalVideo.duration) && modalVideo.duration > 0) {
+          try {
+            modalVideo.currentTime = modalVideo.duration;
+          } catch(e){}
+        }
+
+        // garante a barrinha em 100% instantâneo
+        if (currentBar) setBarWidth(currentBar, '100%', false);
+
+        // pausa o vídeo (igual comportamento de story finalizado)
+        pauseModal();
+      }
+    });
+  }
+
+  const openViaComponent = () => {
+    if (!triggerBtn || !modalVideo) return;
+    setStoryIndex(0);
+    pauseThumb();
+    triggerBtn.click();
+
+    setTimeout(() => {
+      setMuteState(false);
+      playModal();
+    }, 60);
+  };
+
+  if (dialogEl && modalVideo) {
+    const mo = new MutationObserver(() => {
+      if (dialogEl.hasAttribute('open')) {
+        setStoryIndex(0);
+        playModal();
+      } else {
+        pauseModal();
+        playThumb();
+      }
+    });
+    mo.observe(dialogEl, { attributes: true, attributeFilter: ['open'] });
+
+    dialogEl.addEventListener('close', () => {
+      pauseModal();
+      playThumb();
+    });
+
+    modalVideo.addEventListener('play', () => setPlayState(true));
+    modalVideo.addEventListener('pause', () => setPlayState(false));
+    modalVideo.addEventListener('volumechange', () => {
+      setMuteState(modalVideo.muted);
+    });
+
+    modalVideo.addEventListener('timeupdate', updateProgress);
+    modalVideo.addEventListener('loadedmetadata', updateProgress);
+    modalVideo.addEventListener('ended', handleStoryEnded);
+  }
+
+  if (playBtn && modalVideo) {
+    playBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      playModal();
+    });
+  }
+
+  if (pauseBtn && modalVideo) {
+    pauseBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      pauseModal();
+    });
+  }
+
+  if (muteBtn && modalVideo) {
+    muteBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      setMuteState(true);
+    });
+  }
+
+  if (unmuteBtn && modalVideo) {
+    unmuteBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      setMuteState(false);
+    });
+  }
+
+  closeFab?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    root.classList.remove('is-visible');
+    pauseThumb();
+  });
+
+  ring?.addEventListener('click', (e) => {
+    if (e.target.closest('.close-button_ring')) return;
+    openViaComponent();
+  });
+
+  setTimeout(() => {
+    root.classList.add('is-visible');
+  }, 2000);
+
+  if (thumbVideo) {
+    thumbVideo.muted = true;
+    thumbVideo.playsInline = true;
+    thumbVideo.setAttribute('muted','');
+    thumbVideo.setAttribute('playsinline','');
+    const tryPlay = () => { try { thumbVideo.play(); } catch(e){} };
+    thumbVideo.addEventListener('loadeddata', tryPlay, { once: true });
+    setTimeout(tryPlay, 200);
+  }
+})();
+</script>
+
+<style>
+  .no-scroll{ overflow: hidden !important; }
+</style>

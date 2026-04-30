@@ -1,0 +1,434 @@
+{% if block.settings.products != blank %}
+<div id="pairs-{{ block.id }}" class="dm-pairs">
+  <div class="dm-pairs__card">
+    <h2 class="dm-pairs__heading">Compre junto</h2>
+
+    <div class="dm-pairs__list">
+      {%- for pair_product in block.settings.products limit: 3 -%}
+        {%- assign variant = pair_product.selected_or_first_available_variant -%}
+
+        {%- if pair_product and variant -%}
+          {%- liquid
+            assign inventory_quantity = variant.inventory_quantity
+            assign inventory_policy   = variant.inventory_policy
+            assign inventory_managed  = false
+
+            if variant.inventory_management == 'shopify'
+              assign inventory_managed = true
+            endif
+
+            assign quantity_rule_soldout = false
+            if variant.quantity_rule.min > variant.inventory_quantity and inventory_managed and inventory_policy == 'deny'
+              assign quantity_rule_soldout = true
+            endif
+
+            if inventory_managed
+              if inventory_quantity <= 0 and inventory_policy == 'deny' or quantity_rule_soldout
+                assign can_add_to_cart = false
+                assign add_to_cart_text = 'products.product.sold_out' | t
+              else
+                assign can_add_to_cart = true
+                assign add_to_cart_text = 'products.product.add_to_cart' | t
+              endif
+            else
+              if variant != null
+                assign can_add_to_cart = true
+                assign add_to_cart_text = 'products.product.add_to_cart' | t
+              else
+                assign can_add_to_cart = false
+                assign add_to_cart_text = 'products.product.unavailable' | t
+              endif
+            endif
+
+            assign pairs_form_id = 'PairsProductForm-' | append: section.id | append: '-' | append: block.id | append: '-' | append: forloop.index
+            assign pairs_atc_id  = pairs_form_id | append: '-atc'
+          -%}
+
+          <div class="dm-pairs__item">
+            <a href="{{ pair_product.url }}" class="dm-pairs__media">
+              {% if pair_product.featured_image %}
+                {{ pair_product.featured_image | image_url: width: 240 | image_tag: loading: 'lazy', decoding: 'async', class: 'dm-pairs__img' }}
+              {% else %}
+                <div class="dm-pairs__placeholder">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+            </a>
+
+            <div class="dm-pairs__info">
+              <a href="{{ pair_product.url }}" class="dm-pairs__title">
+                {{ pair_product.title | escape }}
+              </a>
+
+              <div class="dm-pairs__price">
+                {%- assign price      = variant.price -%}
+                {%- assign compare_at = variant.compare_at_price -%}
+
+                {%- if compare_at > price -%}
+                  <span class="dm-pairs__price-current">{{ price | money }}</span>
+                  <span class="dm-pairs__price-compare">{{ compare_at | money }}</span>
+                {%- else -%}
+                  <span class="dm-pairs__price-current">{{ price | money }}</span>
+                {%- endif -%}
+              </div>
+            </div>
+
+            {%- comment -%}
+              Cada produto tem seu próprio product-form-component,
+              usando SEMPRE a primeira variante disponível (variant).
+            {%- endcomment -%}
+            <product-form-component
+              data-section-id="{{ section.id }}"
+              data-product-id="{{ pair_product.id }}"
+              data-product-url="{{ pair_product.url }}"
+              data-quantity-default="1"
+            >
+              <div class="visually-hidden" aria-live="assertive" role="status" aria-atomic="true"></div>
+
+              {%- form 'product', pair_product, id: pairs_form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form', class: 'dm-pairs__form' -%}
+                <input type="hidden" name="id" ref="variantId" value="{{ variant.id }}">
+                <input type="hidden" name="quantity" value="1">
+
+                {% render 'add-to-cart-button',
+                  can_add_to_cart: can_add_to_cart,
+                  add_to_cart_text: 'Adicionar',
+                  product: pair_product,
+                  icon_only_on_mobile: true,
+                  id: pairs_atc_id,
+                  class: 'dm-pairs__add'
+                %}
+              {%- endform -%}
+            </product-form-component>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+<style>
+  #pairs-{{ block.id }} .dm-pairs__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__heading {
+    font-size: 1.125rem;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__list {
+    border-radius: var(--rounded-layout);
+    border: 1px solid var(--color-border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__item {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--color-border);
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__item:last-child {
+    border: none;
+    padding-bottom: 0;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__item:first-child {
+    padding-top: 0;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__media {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: calc(var(--rounded-layout) - 4px);
+    overflow: hidden;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__price {
+    font-size: 0.9rem;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__add {
+    padding: 10px 16px;
+    position: relative;
+  }
+
+  #pairs-{{ block.id }} .dm-pairs__price-compare {
+    margin-left: 4px;
+    text-decoration: line-through;
+    opacity: .4;
+  }
+
+  @media screen and (max-width: 749px){
+      #pairs-{{ block.id }} .dm-pairs__list {
+        padding: 18px;
+      }
+      #pairs-{{ block.id }} .dm-pairs__item {
+        gap: 10px;
+      }
+      #pairs-{{ block.id }} .dm-pairs__info {
+        gap: 2px;
+      }
+      #pairs-{{ block.id }} .dm-pairs__title {
+        font-size: 0.875rem;
+      }
+      #pairs-{{ block.id }} .dm-pairs__price {
+        font-size: 0.875rem;
+      }
+
+  }
+</style>
+
+<script>
+  (function() {
+    const root = document.getElementById('pairs-{{ block.id }}');
+    if (!root) return;
+
+    const addUrl  = '{{ routes.cart_add_url }}.js';
+    const cartUrl = '{{ routes.cart_url }}.js';
+    const rootUrl = '{{ routes.root_url }}';
+
+    // Atualiza o conteúdo do cart drawer sem recarregar a página
+    async function refreshCartDrawer() {
+      const cartDrawer = document.querySelector('cart-drawer-component');
+      if (!cartDrawer) return;
+
+      const current = cartDrawer.querySelector('cart-items-component');
+      if (!current) return;
+
+      const sectionId = current.dataset.sectionId;
+      if (!sectionId) return;
+
+      try {
+        const res = await fetch(
+          `${rootUrl}?section_id=${encodeURIComponent(sectionId)}`,
+          {
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest'
+            }
+          }
+        );
+
+        if (!res.ok) {
+          console.error('Falha ao buscar section do carrinho', res.status);
+          return;
+        }
+
+        const html  = await res.text();
+        const doc   = new DOMParser().parseFromString(html, 'text/html');
+        const fresh = doc.querySelector('cart-items-component');
+
+        if (!fresh) {
+          console.warn('cart-items-component não encontrado na section retornada');
+          return;
+        }
+
+        current.replaceWith(fresh);
+      } catch (err) {
+        console.error('Erro ao atualizar cart drawer', err);
+      }
+    }
+
+    // Atualiza o ícone do carrinho no header (bolinha com quantidade)
+    function updateHeaderCartIcon(cart) {
+      if (!cart || typeof cart.item_count !== 'number') return;
+
+      const headerActions = document.querySelector('header-actions');
+      if (!headerActions) return;
+
+      const cartIcon = headerActions.querySelector('cart-icon');
+      if (!cartIcon) return;
+
+      const bubble      = cartIcon.querySelector('.cart-bubble');
+      const countNode   = cartIcon.querySelector('.cart-bubble__text-count');
+      const hasCartClass = 'header-actions__cart-icon--has-cart';
+
+      const count = cart.item_count;
+
+      // limite de exibição (o mesmo que você passou pro snippet: limit: 100)
+      const limitAttr = countNode && countNode.dataset && countNode.dataset.limit;
+      const limit = limitAttr ? parseInt(limitAttr, 10) : 100;
+      const displayValue = count > limit ? `${limit}+` : String(count);
+
+      if (countNode) {
+        countNode.textContent = count > 0 ? displayValue : '';
+      }
+
+      if (count > 0) {
+        cartIcon.classList.add(hasCartClass);
+      } else {
+        cartIcon.classList.remove(hasCartClass);
+      }
+
+      // reaplica animação da bolha, se existir
+      if (bubble) {
+        bubble.classList.remove('cart-bubble--animating');
+        // força reflow pra reiniciar animação
+        void bubble.offsetWidth;
+        bubble.classList.add('cart-bubble--animating');
+      }
+    }
+
+    // Dispara o evento que outros scripts do tema possam estar ouvindo
+    function dispatchCartAdd(detail) {
+      try {
+        const theme  = window.Theme || window.theme || {};
+        const events = theme.events || theme.Events || {};
+
+        if (events.CartAddEvent && typeof events.CartAddEvent.dispatch === 'function') {
+          events.CartAddEvent.dispatch(detail);
+          return;
+        }
+
+        if (events.CartAddEvent && events.CartAddEvent.eventName) {
+          document.dispatchEvent(
+            new CustomEvent(events.CartAddEvent.eventName, { detail })
+          );
+          return;
+        }
+
+        if (typeof events.CartAdd === 'string') {
+          document.dispatchEvent(new CustomEvent(events.CartAdd, { detail }));
+          return;
+        }
+      } catch (err) {
+        console.warn('Erro ao usar Theme.events.CartAddEvent', err);
+      }
+
+      ['cart:add', 'cart:add-item'].forEach(function(name) {
+        document.dispatchEvent(new CustomEvent(name, { detail }));
+      });
+    }
+
+    root.addEventListener('click', async function(event) {
+      const button = event.target.closest('.dm-pairs__add');
+      if (!button) return;
+
+      // impede submit padrão (sem reload)
+      event.preventDefault();
+      if (button.disabled) return;
+
+      const form = button.closest('form');
+      if (!form) return;
+
+      const variantInput  = form.querySelector('input[name="id"]');
+      const quantityInput = form.querySelector('input[name="quantity"]');
+
+      const variantId = variantInput && variantInput.value;
+      const quantity  = quantityInput && quantityInput.value
+        ? parseInt(quantityInput.value, 10)
+        : 1;
+
+        if (!variantId) return;
+
+        button.disabled = true;
+
+        // 🔥 feedback IMEDIATO no clique
+        button.classList.add('atc-added');
+        setTimeout(function() {
+          button.classList.remove('atc-added');
+        }, 1200);
+
+            try {
+        const addResponse = await fetch(addUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            id: Number(variantId),
+            quantity: quantity
+          })
+        });
+
+        if (!addResponse.ok) {
+          const text = await addResponse.text();
+          console.error('Erro ao adicionar ao carrinho (pairs):', addResponse.status, text);
+          return;
+        }
+
+        const lineItem = await addResponse.json();
+
+        let cart = null;
+        try {
+          const cartRes = await fetch(cartUrl, {
+            headers: { 'Accept': 'application/json' }
+          });
+          if (cartRes.ok) {
+            cart = await cartRes.json();
+          }
+        } catch (e) {
+          console.warn('Falha ao buscar /cart.js', e);
+        }
+
+        const detail = {
+          source: 'pairs-well-with',
+          lineItem,
+          cart
+        };
+
+        dispatchCartAdd(detail);
+        await refreshCartDrawer();
+        if (cart) {
+          updateHeaderCartIcon(cart);
+        }
+      } catch (error) {
+        console.error('Erro ao adicionar produto no carrinho (pairs):', error);
+      } finally {
+        setTimeout(function() {
+          button.disabled = false;
+        }, 600);
+      }
+    });
+  })();
+</script>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Compre junto",
+  "tag": null,
+  "settings": [
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Produtos",
+      "info": "Selecione até 3 produtos. O excedente não será mostrado."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Compre junto",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}

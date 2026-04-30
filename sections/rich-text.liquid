@@ -1,0 +1,407 @@
+{%- if section.blocks.size > 0 -%}
+  <div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+  <section
+    id="rich-text-{{ section.id }}"
+    class="
+      section
+      section--page-width
+      color-{{ section.settings.color_scheme }}
+      section-rich-text
+      spacing-style
+    "
+    style="
+      {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+      {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+      --rt-max-width:
+        {% if section.settings.max_content == 'small' %}750px{% endif %}
+        {% if section.settings.max_content == 'large' %}1000px{% endif %}
+        {% if section.settings.max_content == 'total' %}100%{% endif %}
+      ;
+    "
+    aria-label="Texto rico"
+  >
+    <div class="rt align--{{ section.settings.alignment }}">
+      <div class="rt__inner prose" style="max-width: var(--rt-max-width)">
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+
+            {%- when 'icon' -%}
+              <span class="rt__icon size-style" aria-hidden="true"
+                style="--rt-icon-size: {{ block.settings.icon_size | default: 30 }}px;"
+              >
+                {% unless block.settings.icon == 'none' %}
+                  <svg
+                    class="rt__icon-media"
+                    width="{{ block.settings.icon_size }}"
+                    height="{{ block.settings.icon_size }}"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    {% render 'icon', icon: block.settings.icon %}
+                  </svg>
+                {% endunless %}
+              </span>
+              <style>
+                .rt__icon {
+                  width: var(--rt-icon-size);
+                  height: var(--rt-icon-size);
+                  display: grid;
+                  place-items: center;
+                  justify-self: inherit;
+                  line-height: 1;
+                }
+
+                .rt__icon-media {
+                  width: 100%;
+                  height: 100%;
+                  display: block;
+                }
+              </style>
+
+
+            {%- when 'heading' -%}
+              {%- if block.settings.text != blank -%}
+                <p class="{{ block.settings.preset | default: 'h2' }}" style="text-wrap-style: {{ block.settings.width_mode }};" {{ block.shopify_attributes }}>
+                  {{ block.settings.text | escape }}
+                </p>
+              {%- endif -%}
+
+            {%- when 'subheading' -%}
+              {%- if block.settings.text != blank -%}
+                <p class="subheading" {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+
+            {%- when 'text' -%}
+              {%- if block.settings.content != blank -%}
+                <div {{ block.shopify_attributes }} style="text-wrap-style: {{ block.settings.width_mode }};">
+                  {{ block.settings.content }}
+                </div>
+              {%- endif -%}
+
+            {%- when 'button' -%}
+              {%- if block.settings.label != blank -%}
+                <a
+                  {% if block.settings.button_link == blank %}
+                    role="link" aria-disabled="true"
+                  {% else %}
+                    href="{{ block.settings.button_link }}"
+                  {% endif %}
+                  class="
+                    size-style
+                    {{ block.settings.style_class }}
+                    {{ block.settings.style_class }}--{{ block.id }}
+                  "
+                  style="{% render 'size-style', settings: block.settings %}"
+                  {%- if block.settings.open_in_new_tab -%}
+                    target="_blank" rel="noopener noreferrer"
+                  {%- endif -%}
+                  {{ block.shopify_attributes }}
+                >
+                  {{ block.settings.label }}
+                </a>
+              {%- endif -%}
+
+            {%- when 'image' -%}
+              {%- if block.settings.image != blank -%}
+                <image-block
+                  class="rt__media"
+                  style="{% if block.settings.width_mode == 'custom' %}--rt-img-max: {{ block.settings.max_content | default: 600 }}px;{% endif %}"
+                  {{ block.shopify_attributes }}
+                >
+                  {% if block.settings.width_mode == 'custom' %}
+                    {% capture sizes_attr %}min({{ block.settings.max_content | default: 600 }}px, 100vw){% endcapture %}
+                  {% else %}
+                    {% capture sizes_attr %}min(var(--page-width, 1200px), 100vw){% endcapture %}
+                  {% endif %}
+                  {{ block.settings.image
+                    | image_url: width: block.settings.image.width
+                    | image_tag: loading: 'lazy', decoding: 'async', fetchpriority: 'low', sizes: sizes_attr, widths: '200,300,400,600,800,1000,1200,1400,1600'
+                  }}
+                </image-block>
+              {%- endif -%}
+
+          {%- endcase -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+
+
+{% schema %}
+{
+  "name": "Texto rico",
+  "settings": [
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alinhamento",
+      "options": [
+        { "value": "left", "label": "Esquerda" },
+        { "value": "center", "label": "Centralizado" },
+        { "value": "right", "label": "Direita" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "max_content",
+      "label": "Largura conteúdo",
+      "options": [
+        {
+        "value": "small",
+        "label": "Pequeno"
+        },
+        {
+        "value": "large",
+        "label": "Grande"
+        },
+        {
+        "value": "total",
+        "label": "Total"
+        },
+      ],
+      "default": "large"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Aparência (esquema de cores)", "default": "scheme-1" },
+
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+
+  ],
+  "blocks": [
+    {
+      "type": "heading",
+      "name": "Título",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Texto", "default": "Título da seção" },
+        {
+          "type": "select", "id": "preset", "label": "Predefinição",
+          "options": [
+            { "value": "h1", "label": "Título 1" },
+            { "value": "h2", "label": "Título 2" },
+            { "value": "h3", "label": "Título 3" },
+            { "value": "h4", "label": "Título 4" },
+            { "value": "h5", "label": "Título 5" },
+            { "value": "h6", "label": "Título 6" }
+          ],
+          "default": "h2"
+        },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select", "id": "width_mode", "label": "Largura",
+          "options": [
+            { "value": "auto",   "label": "Total" },
+            { "value": "balance", "label": "Ajustado" }
+          ],
+          "default": "balance"
+        },
+      ]
+    },
+    {
+      "type": "subheading",
+      "name": "Subtítulo",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Texto", "default": "Subtítulo opcional" }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Texto",
+      "settings": [
+        { "type": "richtext", "id": "content", "label": "Conteúdo", "default": "<p>Conteúdo rico com <strong>formatação</strong>.</p>" },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select", "id": "width_mode", "label": "Largura",
+          "options": [
+            { "value": "auto",   "label": "Total" },
+            { "value": "balance", "label": "Ajustado" }
+          ],
+          "default": "auto"
+        },
+      ]
+    },
+    {
+      "type": "icon",
+      "name": "Ícone",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ícone",
+          "options": [
+            { "value": "none", "label": "Nenhum" },
+            { "value": "apple", "label": "Maçã" },
+            { "value": "arrow", "label": "Seta" },
+            { "value": "banana", "label": "Banana" },
+            { "value": "bottle", "label": "Garrafa" },
+            { "value": "box", "label": "Caixa" },
+            { "value": "carrot", "label": "Cenoura" },
+            { "value": "chat_bubble", "label": "Balão de chat" },
+            { "value": "check_box", "label": "Caixa de seleção" },
+            { "value": "clipboard", "label": "Prancheta" },
+            { "value": "dairy", "label": "Laticínios" },
+            { "value": "dairy_free", "label": "Sem laticínios" },
+            { "value": "dryer", "label": "Secadora" },
+            { "value": "eye", "label": "Olho" },
+            { "value": "fire", "label": "Fogo" },
+            { "value": "gluten_free", "label": "Sem glúten" },
+            { "value": "heart", "label": "Coração" },
+            { "value": "iron", "label": "Ferro de passar" },
+            { "value": "leaf", "label": "Folha" },
+            { "value": "leather", "label": "Couro" },
+            { "value": "lightning_bolt", "label": "Raio" },
+            { "value": "lipstick", "label": "Batom" },
+            { "value": "lock", "label": "Cadeado" },
+            { "value": "map_pin", "label": "Pin de mapa" },
+            { "value": "nut_free", "label": "Sem castanhas" },
+            { "value": "pants", "label": "Calça" },
+            { "value": "paw_print", "label": "Pegada" },
+            { "value": "pepper", "label": "Pimenta" },
+            { "value": "perfume", "label": "Perfume" },
+            { "value": "plane", "label": "Avião" },
+            { "value": "plant", "label": "Planta" },
+            { "value": "price_tag", "label": "Etiqueta de preço" },
+            { "value": "question_mark", "label": "Interrogação" },
+            { "value": "recycle", "label": "Reciclar" },
+            { "value": "return", "label": "Devolução" },
+            { "value": "ruler", "label": "Régua" },
+            { "value": "serving_dish", "label": "Travessa" },
+            { "value": "shirt", "label": "Camiseta" },
+            { "value": "shoe", "label": "Sapato" },
+            { "value": "silhouette", "label": "Silhueta" },
+            { "value": "bluesky", "label": "Bluesky" },
+            { "value": "facebook", "label": "Facebook" },
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "linkedin", "label": "LinkedIn" },
+            { "value": "pinterest", "label": "Pinterest" },
+            { "value": "snapchat", "label": "Snapchat" },
+            { "value": "spotify", "label": "Spotify" },
+            { "value": "threads", "label": "Threads" },
+            { "value": "tiktok", "label": "TikTok" },
+            { "value": "tumblr", "label": "Tumblr" },
+            { "value": "twitter", "label": "Twitter" },
+            { "value": "vimeo", "label": "Vimeo" },
+            { "value": "youtube", "label": "YouTube" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "snowflake", "label": "Floco de neve" },
+            { "value": "star", "label": "Estrela" },
+            { "value": "stopwatch", "label": "Cronômetro" },
+            { "value": "truck", "label": "Caminhão" },
+            { "value": "washing", "label": "Lavagem" }
+          ],
+          "default": "truck"
+        },
+        { "type": "range", "id": "icon_size", "label": "Tamanho", "min": 15, "max": 120, "step": 5, "default": 30, "unit": "px" },
+      ]
+    },
+    {
+      "type": "button",
+      "name": "Botão",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Texto do botão", "default": "Saber mais" },
+        { "type": "url",  "id": "button_link", "label": "Link" },
+        {
+          "type": "select",
+          "id": "style_class",
+          "label": "Aparência",
+          "options": [
+            { "value": "button",            "label": "Principal" },
+            { "value": "button-secondary",  "label": "Secundário" },
+            { "value": "link",              "label": "Link" },
+            { "value": "button-unstyled",   "label": "Sem estilo" }
+          ],
+          "default": "button"
+        },
+        { "type": "checkbox", "id": "open_in_new_tab", "label": "Abrir em nova aba", "default": false }
+      ]
+    },
+    {
+      "type": "image",
+      "name": "Imagem",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Imagem" },
+        {
+          "type": "header",
+          "content": "Layout"
+        },
+        {
+          "type": "select", "id": "width_mode", "label": "Largura",
+          "options": [
+            { "value": "full",   "label": "Total" },
+            { "value": "custom", "label": "Customizada" }
+          ],
+          "default": "full"
+        },
+        { "type": "range", "id": "max_content", "label": "Largura máxima", "min": 200, "max": 1000, "step": 20, "default": 600, "unit": "px",
+          "visible_if": "{{ block.settings.width_mode == 'custom' }}"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Texto rico",
+      "category": "História",
+      "settings": {
+        "alignment": "center",
+        "max_content": "small"
+      },
+      "blocks": [
+        {
+          "type": "icon",
+          "settings": {
+            "icon": "clipboard",
+            "icon_size": 45
+          }
+        },
+        {
+          "type": "heading",
+          "settings": {
+            "text": "Título grande da seção de texto rico do nosso mais novo tema, o Tema.",
+            "preset": "h1",
+            "width_mode": "balance"
+          }
+        },
+        {
+          "type": "text",
+          "settings": {
+            "content": "<p>Utilize este campo para descrever mais detalhes sobre o seu conteúdo da seção de texto rico. Esta seção pode servir como cabeçalho de outras seções deste tema.</p>",
+            "width_mode": "balance"
+          }
+        },
+        {
+          "type": "button",
+          "settings": {
+            "label": "Saiba mais",
+            "button_link": "shopify://collections/all",
+            "style_class": "button",
+            "open_in_new_tab": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

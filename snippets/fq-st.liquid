@@ -1,0 +1,108 @@
+<style>
+  #shopify-section-{{ section_id }} .tema-faq{
+    --faq-pad-t: {{ local_settings.padding_top | default: 40 }}px;
+    --faq-pad-b: {{ local_settings.padding_bottom | default: 40 }}px;
+    --faq-gap: {{ local_settings.gap | default: 24 }}px;
+    --faq-radius: {{ local_settings.box_radius | default: 16 }}px;
+    --faq-divider: {{ local_settings.divider_thickness | default: 1 }}px;
+    --faq-divider-color: {{ local_settings.divider_color | default: '#e5e5e5' }};
+    --faq-title-color: {{ local_settings.heading_color | default: '#111111' }};
+    --faq-text-color: {{ local_settings.text_color | default: '#444444' }};
+    --faq-acc-bg: {{ local_settings.accordion_background | default: '#f5f5f5' }};
+    --faq-acc-fg: {{ local_settings.accordion_text_color | default: '#111111' }};
+    --faq-icon-size: 36px;
+    --faq-summary-min: 64px;
+  }
+  #shopify-section-{{ section_id }} .tema-faq__container{
+    padding-block: var(--faq-pad-t) var(--faq-pad-b);
+    {% if has_bg and local_settings.background_gradient != blank %}background: {{ local_settings.background_gradient }};{% endif %}
+    {% if has_bg and local_settings.background_gradient == blank %}background: {{ local_settings.background }};{% endif %}
+    color: var(--faq-text-color);
+  }
+  #shopify-section-{{ section_id }} .tema-faq__inner{
+    max-width: {% if local_settings.full_width %}100%{% else %}min(1200px, 92vw){% endif %};
+    margin-inline: auto;
+    padding-inline: {% if local_settings.full_width %}clamp(16px, 4vw, 40px){% else %}clamp(16px, 3vw, 32px){% endif %};
+  }
+  #shopify-section-{{ section_id }} .tema-faq__header{
+    text-align: {{ txt_pos }};
+    display: grid;
+    justify-items: {{ txt_pos }};
+    gap: clamp(8px, 1.8vw, 16px);
+    margin-bottom: clamp(20px, 4vw, 40px);
+  }
+  #shopify-section-{{ section_id }} .tema-faq__subtitle{font-weight:700}
+  #shopify-section-{{ section_id }} .tema-faq__content :where(p){margin:.4em 0}
+  #shopify-section-{{ section_id }} .tema-faq__card{
+    background: var(--faq-acc-bg);
+    color: var(--faq-acc-fg);
+    border-radius: var(--faq-radius);
+    overflow: hidden;
+  }
+  #shopify-section-{{ section_id }} .tema-acc + .tema-acc{
+    border-top: var(--faq-divider) solid var(--faq-divider-color);
+  }
+
+  #shopify-section-{{ section_id }} .tema-acc .details{
+    margin:0;
+    border:0;
+  }
+  #shopify-section-{{ section_id }} .tema-acc summary{
+    list-style:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 16px;
+    padding: clamp(14px, 2.2vw, 22px) clamp(16px, 3vw, 28px);
+    min-height: var(--faq-summary-min);
+    font-weight: 600;
+  }
+  #shopify-section-{{ section_id }} .tema-acc summary::-webkit-details-marker{display:none}
+  #shopify-section-{{ section_id }} .tema-acc__icon{
+    position: relative;
+    inline-size: var(--faq-icon-size);
+    block-size: var(--faq-icon-size);
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--faq-acc-fg) 10%, transparent);
+    flex: 0 0 var(--faq-icon-size);
+  }
+  #shopify-section-{{ section_id }} .tema-acc__icon::before,
+  #shopify-section-{{ section_id }} .tema-acc__icon::after{
+    content:"";
+    position:absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    background: var(--faq-acc-fg);
+    transition: transform .2s ease;
+  }
+  #shopify-section-{{ section_id }} .tema-acc__icon::before{ width: 16px; height: 2px; }
+  #shopify-section-{{ section_id }} .tema-acc__icon::after { width: 2px; height: 16px; }
+  #shopify-section-{{ section_id }} details[open] .tema-acc__icon::after{ transform: scaleY(0); }
+
+  #shopify-section-{{ section_id }} .tema-acc__content{
+    padding: 0 clamp(16px, 3vw, 28px) clamp(16px, 2.6vw, 22px);
+  }
+  #shopify-section-{{ section_id }} .tema-acc__content .prose :where(p){margin:.5em 0}
+
+  #shopify-section-{{ section_id }} .tema-faq__support{
+    margin-top: var(--faq-gap);
+    display:grid;
+    justify-items:center;
+    text-align:center;
+    gap: 12px;
+  }
+  #shopify-section-{{ section_id }} .tema-faq__support .text-subdued{opacity:.7}
+
+
+  #shopify-section-{{ section_id }} .tema-btn{
+    display:inline-block;
+    margin-top: 8px;
+    padding:.9em 1.2em;
+    background: {{ local_settings.button_background | default: '#111111' }};
+    color: {{ local_settings.button_text_color | default: '#ffffff' }};
+    text-decoration:none;
+    border-radius: 999px;
+    font-weight:600;
+  }
+</style>

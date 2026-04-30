@@ -1,0 +1,250 @@
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<section
+  id="multi-columns-{{ section.id }}"
+  class="
+    section
+    section--page-width
+    color-{{ section.settings.color_scheme }}
+    section-multi-columns
+    spacing-style
+    align--{{ section.settings.alignment }}
+  "
+    style="
+    {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+    {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+    --mc-max-width: {{ section.settings.content_max_width }}px;
+    --mc-cols: {{ section.settings.columns | default: 3 }};
+    "
+>
+  <div class="mc__header prose">
+    {% if section.settings.subheading != blank %}
+      <p class="subheading">{{ section.settings.subheading | escape }}</p>
+    {% endif %}
+
+    {% if section.settings.heading != blank %}
+      <h2 class="{{ section.settings.heading_size | default: 'h2' }}">{{ section.settings.heading | escape }}</h2>
+    {% endif %}
+  </div>
+
+    {%- liquid
+    assign cols = section.settings.columns | default: 3
+    case cols
+        when 2
+        assign img_sizes_section = '(min-width: 750px) 50vw, 100vw'
+        when 3
+        assign img_sizes_section = '(min-width: 750px) 33vw, 100vw'
+        else
+        assign img_sizes_section = '(min-width: 750px) 25vw, 100vw'
+    endcase
+    -%}
+  <div class="mc__viewport">
+    <div class="mc__grid" role="list" aria-label="Conteúdo em colunas">
+      {% for block in section.blocks %}
+        {% if block.type == 'column' %}
+          {%- liquid
+          assign heading_size = block.settings.heading_size | default: 'h3'
+          assign btn_style = block.settings.button_style | default: 'primary'
+          case btn_style
+              when 'secondary'
+              assign btn_class = 'button-secondary'
+              when 'link'
+              assign btn_class = 'link'
+              when 'unstyled'
+              assign btn_class = 'button-unstyled'
+              else
+              assign btn_class = 'button'
+          endcase
+          -%}
+
+          <article
+          class="mc__item prose"
+          role="listitem"
+          style="grid-column: span 1;"
+          {{ block.shopify_attributes }}
+          >
+            {% if block.settings.image %}
+              <div class="mc__media">
+                {{ block.settings.image
+                  | image_url: width: 1600
+                  | image_tag:
+                      loading: 'lazy',
+                      widths: '320,480,640,750,900,1200,1600',
+                      sizes: img_sizes_section,
+                      alt: block.settings.image.alt | escape
+                }}
+              </div>
+            {% endif %}
+
+            <div class="mc__content">
+              {% if block.settings.subheading != blank %}
+                <p class="subheading">{{ block.settings.subheading | escape }}</p>
+              {% endif %}
+
+              {% if block.settings.heading != blank %}
+                <p class="{{ heading_size }}">{{ block.settings.heading | escape }}</p>
+              {% endif %}
+
+              {% if block.settings.text != blank %}
+                <p>{{ block.settings.text | escape }}</p>
+              {% endif %}
+
+              {% if block.settings.button_label != blank and block.settings.button_link != blank %}
+              <a
+                  href="{{ block.settings.button_link }}"
+                  class="{{ btn_class }} {{ btn_class }}--{{ block.id }}"
+                  {% if block.settings.button_newtab %}target="_blank" rel="noopener noreferrer"{% endif %}
+              >
+                  {{ block.settings.button_label | escape }}
+              </a>
+              {% endif %}
+            </div>
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if settings.card_hover_effect == 'subtle-zoom' or settings.card_hover_effect == 'scale' %}
+  <style>
+    #multi-columns-{{ section.id }} .mc__media img,
+    #multi-columns-{{ section.id }} .mc__media svg {
+      transform: scale(1);
+      transition: transform .5s ease-out;
+      will-change: transform;
+    }
+
+    @media (hover: hover) {
+      #multi-columns-{{ section.id }} .mc__item:hover .mc__media img,
+      #multi-columns-{{ section.id }} .mc__item:hover .mc__media svg {
+        transform: scale(1.05);
+      }
+    }
+
+    #multi-columns-{{ section.id }} .mc__item:focus-within .mc__media img,
+    #multi-columns-{{ section.id }} .mc__item:focus-within .mc__media svg {
+      transform: scale(1.05);
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Múltiplas colunas",
+  "class": "section-multi-columns",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Conteúdo" },
+    { "type": "text", "id": "subheading", "label": "Subtítulo", "default": "Subtítulo" },
+    { "type": "text", "id": "heading", "label": "Título", "default": "Destaques do produto" },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Largura máxima",
+      "min": 200, "max": 1000, "step": 20,
+      "default": 800,
+      "unit": "px"
+    },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alinhamento",
+      "options": [
+        { "value": "left", "label": "Esquerda" },
+        { "value": "center", "label": "Centro" },
+        { "value": "right", "label": "Direita" }
+      ],
+      "default": "left"
+    },
+    {
+    "type": "select",
+    "id": "columns",
+    "label": "Colunas no desktop",
+    "options": [
+        { "value": "2", "label": "2" },
+        { "value": "3", "label": "3" },
+        { "value": "4", "label": "4" }
+    ],
+    "default": "3"
+    },
+
+    { "type": "header", "content": "Aparência" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de cores", "default": "scheme-1" },
+
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Coluna",
+      "settings": [
+
+        { "type": "header", "content": "Mídia" },
+        { "type": "image_picker", "id": "image", "label": "Imagem" },
+
+        { "type": "header", "content": "Conteúdo" },
+        { "type": "text", "id": "subheading", "label": "Subtítulo", "default": "Subtítulo" },
+        { "type": "text", "id": "heading", "label": "Título", "default": "Título da coluna" },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Tamanho do título",
+          "options": [
+            { "value": "h1", "label": "Título 1" },
+            { "value": "h2", "label": "Título 2" },
+            { "value": "h3", "label": "Título 3" },
+            { "value": "h4", "label": "Título 4" },
+            { "value": "h5", "label": "Título 5" },
+            { "value": "h6", "label": "Título 6" }
+          ],
+          "default": "h3"
+        },
+        { "type": "text", "id": "text", "label": "Texto", "default": "Este espaço é dedicado a destacar os principais diferenciais do produto, evidenciando seus benefícios práticos e o cuidado presente em seu design e estética. A proposta é apresentar de forma objetiva como cada detalhe contribui para a experiência do usuário, unindo funcionalidade, qualidade e estilo em uma única solução." },
+
+        { "type": "header", "content": "Botão" },
+        { "type": "text", "id": "button_label", "label": "Texto do botão" },
+        { "type": "url",  "id": "button_link",  "label": "Link" },
+        { "type": "checkbox", "id": "button_newtab", "label": "Abrir em nova aba" },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Estilo",
+          "options": [
+            { "value": "primary",   "label": "Principal" },
+            { "value": "secondary", "label": "Secundário" },
+            { "value": "link",      "label": "Link" },
+            { "value": "unstyled",  "label": "Sem estilo" }
+          ],
+          "default": "primary"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Múltiplas colunas",
+      "category": "Conteúdo",
+      "blocks": [
+        { "type": "column" },
+        { "type": "column" },
+        { "type": "column" }
+      ]
+    }
+  ]
+}
+{% endschema %}

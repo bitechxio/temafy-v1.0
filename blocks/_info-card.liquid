@@ -1,0 +1,208 @@
+{%- assign s = block.settings -%}
+
+<div class="cards-info__item color-{{ s.color_scheme }}" {{ block.shopify_attributes }}>
+  <div class="cards-info__body">
+    
+    <div class="cards-info__heading">
+    {%- liquid
+        assign show_icon = false
+        if s.icon != 'none'
+        assign show_icon = true
+        if s.icon == 'imagem' and s.icon_image == blank
+            assign show_icon = false
+        endif
+        endif
+    -%}
+
+    {%- if show_icon -%}
+        <span class="cards-info__icon" aria-hidden="true">
+        {%- if s.icon == 'imagem' and s.icon_image != blank -%}
+            {% render 'icon-or-image',
+            icon: 'none',
+            image_upload: s.icon_image,
+            width: s.icon_size | default: 22,
+            class_name: 'cards-info__icon-media'
+            %}
+        {%- else -%}
+            {% render 'icon-or-image',
+            icon: s.icon,
+            width: s.icon_size | default: 22,
+            class_name: 'cards-info__icon-media'
+            %}
+        {%- endif -%}
+        </span>
+    {%- endif -%}
+
+    {%- if s.title != blank -%}
+        <div class="cards-info__title {{ block.settings.type_preset }}">{{ s.title }}</div>
+    {%- endif -%}
+    </div>
+
+    {%- if s.text != blank -%}
+      <div class="cards-info__text rte">{{ s.text }}</div>
+    {%- endif -%}
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .cards-info__item{
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: flex-start;
+    padding: var(--padding-md);
+    border-radius: var(--rounded-layout);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    height: 100%;
+  }
+  .cards-info__heading {
+    display: flex;
+    flex-direction: row;
+    gap: var(--gap-sm);
+    align-items: center;
+  }
+  .cards-info__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+  }
+    .cards-info__icon{
+    display: inline-flex;
+    line-height: 0;
+    color: var(--color-foreground);
+    fill: currentColor;
+    }
+    .cards-info__icon svg { display:block; }
+    .cards-info__icon-media { height:auto; }
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Cartão",
+  "settings": [
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Esquema de cores do cartão",
+      "default": "scheme-2"
+    },
+
+    {
+    "type": "select",
+    "id": "icon",
+    "label": "Ícone",
+    "options": [
+        { "value": "none", "label": "Nenhum" },
+
+        { "value": "apple", "label": "Maçã" },
+        { "value": "arrow", "label": "Seta" },
+        { "value": "banana", "label": "Banana" },
+        { "value": "bottle", "label": "Garrafa" },
+        { "value": "box", "label": "Caixa" },
+        { "value": "carrot", "label": "Cenoura" },
+        { "value": "chat_bubble", "label": "Balão de chat" },
+        { "value": "check_box", "label": "Caixa de seleção" },
+        { "value": "clipboard", "label": "Prancheta" },
+        { "value": "dairy", "label": "Laticínios" },
+        { "value": "dairy_free", "label": "Sem laticínios" },
+        { "value": "dryer", "label": "Secadora" },
+        { "value": "eye", "label": "Olho" },
+        { "value": "fire", "label": "Fogo" },
+        { "value": "gluten_free", "label": "Sem glúten" },
+        { "value": "heart", "label": "Coração" },
+        { "value": "iron", "label": "Ferro de passar" },
+        { "value": "leaf", "label": "Folha" },
+        { "value": "leather", "label": "Couro" },
+        { "value": "lightning_bolt", "label": "Raio" },
+        { "value": "lipstick", "label": "Batom" },
+        { "value": "lock", "label": "Cadeado" },
+        { "value": "map_pin", "label": "Pin no mapa" },
+        { "value": "nut_free", "label": "Sem nuts" },
+        { "value": "pants", "label": "Calça" },
+        { "value": "paw_print", "label": "Pegada" },
+        { "value": "pepper", "label": "Pimenta" },
+        { "value": "perfume", "label": "Perfume" },
+        { "value": "plane", "label": "Avião" },
+        { "value": "plant", "label": "Planta" },
+        { "value": "price_tag", "label": "Etiqueta de preço" },
+        { "value": "question_mark", "label": "Interrogação" },
+        { "value": "recycle", "label": "Reciclagem" },
+        { "value": "return", "label": "Troca/Devolução" },
+        { "value": "ruler", "label": "Régua" },
+        { "value": "serving_dish", "label": "Travessa" },
+        { "value": "shirt", "label": "Camiseta" },
+        { "value": "shoe", "label": "Sapato" },
+        { "value": "silhouette", "label": "Silhueta" },
+
+        { "value": "bluesky", "label": "Bluesky" },
+        { "value": "facebook", "label": "Facebook" },
+        { "value": "instagram", "label": "Instagram" },
+        { "value": "linkedin", "label": "LinkedIn" },
+        { "value": "pinterest", "label": "Pinterest" },
+        { "value": "snapchat", "label": "Snapchat" },
+        { "value": "spotify", "label": "Spotify" },
+        { "value": "threads", "label": "Threads" },
+        { "value": "tiktok", "label": "TikTok" },
+        { "value": "tumblr", "label": "Tumblr" },
+        { "value": "twitter", "label": "Twitter" },
+        { "value": "vimeo", "label": "Vimeo" },
+        { "value": "youtube", "label": "YouTube" },
+        { "value": "whatsapp", "label": "WhatsApp" },
+
+        { "value": "snowflake", "label": "Floco de neve" },
+        { "value": "star", "label": "Estrela" },
+        { "value": "stopwatch", "label": "Cronômetro" },
+        { "value": "truck", "label": "Caminhão" },
+        { "value": "washing", "label": "Lavagem" },
+
+        { "value": "imagem", "label": "Imagem personalizada" }
+    ],
+    "default": "price_tag"
+    },
+    {
+    "type": "image_picker",
+    "id": "icon_image",
+    "label": "Imagem do ícone (opcional)",
+    "info": "Usado quando a opção 'Imagem personalizada' estiver selecionada.",
+    "visible_if": "{{ block.settings.icon == 'imagem' }}"
+    },
+    {
+    "type": "range",
+    "id": "icon_size",
+    "label": "Largura do ícone",
+    "min": 12,
+    "max": 200,
+    "step": 2,
+    "unit": "px",
+    "default": 22
+    },
+
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Título",
+      "default": "Título"
+    },
+    { "type": "header", "content": "Tipografia" },
+    { "type": "select", "id": "type_preset", "label": "Predefinição", "options": [
+      { "value": "paragraph", "label": "Parágrafo" },
+      { "value": "h1", "label": "Título 1" },
+      { "value": "h2", "label": "Título 2" },
+      { "value": "h3", "label": "Título 3" },
+      { "value": "h4", "label": "Título 4" },
+      { "value": "h5", "label": "Título 5" },
+      { "value": "h6", "label": "Título 6" },
+      { "value": "rte", "label": "Padrão" }
+    ], "default": "h5" },
+
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Texto",
+      "default": "<p>Descrição breve do benefício ou informação.</p>"
+    }
+  ]
+}
+{% endschema %}

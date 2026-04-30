@@ -1,0 +1,174 @@
+{%- liquid
+  assign bs = block.settings
+  assign product_resource = closest.product
+  assign selected_variant = product_resource.selected_or_first_available_variant
+
+  # base em centavos
+  assign base_price = selected_variant.price | default: product_resource.price
+  assign pct        = settings.discount_pix | default: 5
+  assign off_cents  = base_price | times: pct | divided_by: 100 | round
+  assign pix_cents  = base_price | minus: off_cents
+
+  # json (id -> price) para atualização quando variant muda
+  capture variant_prices_json
+    echo '{'
+    for v in product_resource.variants
+      echo '"' | append: v.id | append: '":' | append: v.price
+      unless forloop.last
+        echo ','
+      endunless
+    endfor
+    echo '}'
+  endcapture
+-%}
+
+<div
+  id="pix-{{ block.id }}"
+  class="pix-card color-{{ bs.color_scheme }} spacing-style"
+  data-variant-prices='{{ variant_prices_json | escape }}'
+  data-initial-variant-id="{{ selected_variant.id }}"
+  data-discount-pct="{{ pct }}"
+  style="
+    {% render 'typography-style', settings: bs %}
+    {% render 'spacing-style', settings: bs %}
+    width: max-content;
+    border-radius: var(--rounded-layout);
+  "
+  {{ block.shopify_attributes }}
+>
+  <div class="pix-row">
+    <span class="pix-icon" aria-hidden="true">
+      <svg role="presentation" focusable="false" width="30" height="30" class="icon icon-pix" viewBox="0 0 1000.08 1000.08">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M948.38,374.3L625.78,51.7c-68.78-68.77-180.28-68.77-249.05,0L51.7,376.73c-68.77,68.77-68.77,180.27,0,249.05l322.6,322.6c68.78,68.77,180.28,68.77,249.05,0l325.03-325.03c68.77-68.77,68.77-180.27,0-249.05ZM404.08,77.61c55.43-48.67,133.16-49.71,189.19-1.26,61.38,52.98,116.15,122.16,177.01,176.71l2.01,4.08-.08.08h-31.95c-19.77,0-55.58,18.58-70.74,31.28-50.76,42.73-96.09,101.73-146.32,146.1-10.26,9.14-23.11,9.81-34.11,1.34-48.75-44.67-93.04-98.47-142.16-142.16-35.22-31.29-73.49-40.95-120.45-38.05l177.6-178.12ZM770.21,747.97c-59.75,54.54-114,120.6-174.19,174.03-24.3,21.55-53.58,35.82-86.5,38.05-6.09.37-14.34.37-20.43,0-32.4-2.16-62.64-16.5-86.5-38.05l-176.19-176.78c28.02.67,55.21-.67,81.22-12.04,15.68-6.84,29.36-17.39,41.99-28.76,48.08-43.4,91.77-95.27,139.48-139.41,10.33-8.54,24.22-7.06,34.03,1.41,49.35,44.44,93.86,100.25,143.57,143.5,16.8,14.64,52.39,33.96,74.91,33.96h30.61l-2,4.09ZM922.02,596.37c-32.47,36.93-73.64,69.93-106.78,106.79-3.72,2.97-8.03,0-12.26-.15-44.51-.89-73.79,6.98-110.35-24.38-50.46-43.24-95.49-100.98-145.65-145.5-28.91-20.51-62.5-18.2-89.18,4.69-49.71,42.72-93.78,101.06-143.56,143.49-38.2,32.55-82.04,20.29-128.04,23.85l-109.53-108.86c-19.99-22.74-33.3-49.2-36.71-79.59v.15c-1.27-11.15-1.27-21.48,0-32.62,3.49-30.77,16.34-56.7,36.71-79.59,33.58-37.75,75.05-72.08,109.75-109.09,44.59,4.16,88.95-8.47,126.48,22.74,50.01,41.62,94.52,101.14,144.31,144.09,28.02,24.15,62.35,27.79,91.85,3.42,50.23-41.47,94.89-102.25,144.9-144.83,20.14-17.17,41.92-23.19,68.07-24.53,12.71-.66,37.31-1.56,49.12,0,1.93.23,3.49.38,4.76,2.01,32.99,36.56,73.71,69.41,106.11,106.12,50.53,57.22,50.39,134.42,0,191.79Z"></path>
+        <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M772.21,743.88l-2,4.09c-59.75,54.54-114,120.6-174.19,174.03-24.3,21.55-53.58,35.82-86.5,38.05-6.09.37-14.34.37-20.43,0-32.4-2.16-62.64-16.5-86.5-38.05l-176.19-176.78c28.02.67,55.21-.67,81.22-12.04,15.68-6.84,29.36-17.39,41.99-28.76,48.08-43.4,91.77-95.27,139.48-139.41,10.33-8.54,24.22-7.06,34.03,1.41,49.35,44.44,93.86,100.25,143.57,143.5,16.8,14.64,52.39,33.96,74.91,33.96h30.61Z"></path>
+        <path fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M772.29,257.14l-.08.08h-31.95c-19.77,0-55.58,18.58-70.74,31.28-50.76,42.73-96.09,101.73-146.32,146.1-10.26,9.14-23.11,9.81-34.11,1.34-48.75-44.67-93.04-98.47-142.16-142.16-35.22-31.29-73.49-40.95-120.45-38.05l177.6-178.12c55.43-48.67,133.16-49.71,189.19-1.26,61.38,52.98,116.15,122.16,177.01,176.71l2.01,4.08Z"></path>
+      </svg>
+    </span>
+
+    <div class="pix-text">
+      <div class="pix-main">
+        <span class="{{ block.settings.type_preset }}">
+          <span class="pix-price {{ block.settings.type_preset }}">{{ pix_cents | money }}</span> no PIX
+        </span>
+        <span class="pix-pill">{{ pct }}% OFF</span>
+      </div>
+      <div class="pix-sub">Pague com PIX e economize <span class="pix-save">{{ off_cents | money }}</span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  #pix-{{ block.id }} .pix-row {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    align-items: center;
+  }
+  #pix-{{ block.id }} .pix-icon {
+    color: var(--color-foreground);
+    fill: var(--color-foreground);
+    display: inline-flex;
+  }
+  #pix-{{ block.id }} .pix-text {
+    display: flex;
+    flex-direction: column;
+    color: var(--color-foreground);
+  }
+  #pix-{{ block.id }} .pix-main {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    line-height: 1;
+  }
+  #pix-{{ block.id }} .pix-price {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+  }
+  #pix-{{ block.id }} .pix-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: calc(var(--rounded-layout) - 4px);
+    font-size: 12px;
+    line-height: 1.2;
+    letter-spacing: .2px;
+    background: var(--color-foreground);
+    color: var(--color-background);
+    white-space: nowrap;
+  }
+  #pix-{{ block.id }} .pix-sub {
+    font-size: .875rem;
+    opacity: .9;
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('pix-{{ block.id }}');
+    if (!root) return;
+
+    const pct = parseFloat(root.dataset.discountPct || '0') || 0;
+    const map = JSON.parse(root.dataset.variantPrices || '{}');
+
+    const priceEl = root.querySelector('.pix-price');
+    const saveEl = root.querySelector('.pix-save');
+
+    function toMoney(cents) {
+      // Usa o filtro money do Shopify para formatação consistente
+      return {{ 'money' | money: cents | json }};
+    }
+
+    function render(priceCents) {
+      const off = Math.round(priceCents * pct / 100);
+      const pix = priceCents - off;
+      if (priceEl) priceEl.textContent = toMoney(pix).replace(/^\s+|\s+$/g, ''); // Remove espaços em branco
+      if (saveEl) saveEl.textContent = toMoney(off).replace(/^\s+|\s+$/g, ''); // Remove espaços em branco
+    }
+
+    // Inicial
+    const initialId = root.dataset.initialVariantId;
+    render(map[initialId] || 0);
+
+    // Tenta ouvir mudanças de variante (vários temas)
+    document.addEventListener('shopify:variant:change', (e) => {
+      const v = e.detail && (e.detail.variant || (e.detail.product && e.detail.product.selectedVariant));
+      if (v && map[v.id]) render(map[v.id]);
+    });
+
+    // Fallback: observa alterações no input name="id" dentro da mesma section
+    const section = root.closest('section') || document;
+    section.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el && el.name === 'id' && map[el.value]) render(map[el.value]);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "PIX",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Ajustar desconto no PIX nas configurações do tema"
+    },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de cores", "default": "scheme-7" },
+    { "type": "header", "content": "Tipografia" },
+    { "type": "select", "id": "type_preset", "label": "Predefinição", "options": [
+      { "value": "paragraph", "label": "Parágrafo" },
+      { "value": "h1", "label": "Título 1" },
+      { "value": "h2", "label": "Título 2" },
+      { "value": "h3", "label": "Título 3" },
+      { "value": "h4", "label": "Título 4" },
+      { "value": "h5", "label": "Título 5" },
+      { "value": "h6", "label": "Título 6" },
+      { "value": "rte", "label": "Padrão" }
+    ], "default": "paragraph" },
+  ],
+  "presets": [
+    { "name": "PIX", "category": "t:categories.product" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,422 @@
+{%- doc -%}
+  Renders the cart drawer, a slide-out panel that displays the contents of the cart. It includes the cart icon that acts as a trigger.
+
+  @param {object} [settings] - An object containing theme settings.
+
+  @param {boolean} [settings.auto_open_cart_drawer] - If `true`, the cart drawer opens automatically after an item is
+  added.
+  @param {string} [settings.drawer_color_scheme] - The color scheme for the drawer.
+{%- enddoc -%}
+
+<script
+  src="{{ 'cart-drawer.js' | asset_url }}"
+  type="module"
+  fetchpriority="low"
+></script>
+
+<script>
+(() => {
+  const MENU_CLASS = 'menu-drawer-open';
+
+  let savedY = 0;
+  let menuOpen = false;
+  let cartOpen = false;
+  let pendingCartOpen = false; // intenção de abrir o carrinho após fechar o menu
+
+  // ---- lock neutro (independe do tema) ----
+  const isFixed = () => document.documentElement.classList.contains('drawer-open');
+
+  const applyFixed = () => {
+    if (isFixed()) return;
+    savedY = window.scrollY || 0;
+    document.documentElement.classList.add('drawer-open');
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${savedY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+  };
+
+  const releaseFixed = () => {
+    if (!isFixed()) return;
+    const y = Math.abs(parseInt(document.body.style.top || '0', 10)) || savedY;
+    document.documentElement.classList.remove('drawer-open');
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    window.scrollTo(0, y);
+  };
+
+  const syncLock = () => {
+    if (menuOpen || cartOpen) applyFixed(); else releaseFixed();
+    document.documentElement.classList.toggle(MENU_CLASS, menuOpen);
+  };
+
+  // ===== refs =====
+  const getDetails = () => document.getElementById('Details-menu-drawer-container');
+  const getMenuDrawer = () =>
+    document.querySelector('#drawer-portal .menu-drawer') ||
+    getDetails()?.querySelector('.menu-drawer');
+  const getMenuBackdrop = () =>
+    document.querySelector('#drawer-portal .menu-drawer__backdrop') ||
+    getDetails()?.querySelector('.menu-drawer__backdrop');
+  const getCartDialog = () => document.querySelector('cart-drawer-component dialog[ref="dialog"]');
+
+  const closeMenu = () => { const d = getDetails(); if (d) d.open = false; };
+
+  // SEMPRE usar a API do componente quando existente
+  const openCart = () => {
+    const comp = document.querySelector('cart-drawer-component');
+    if (comp?.open) { comp.open(); return; }
+    const dlg = getCartDialog();
+    try { dlg?.showModal?.(); } catch {}
+    dlg?.setAttribute?.('open', '');
+  };
+
+  const closeCart = (reason = 'dismiss') => {
+    const comp = document.querySelector('cart-drawer-component');
+    if (comp?.close) { comp.close(); return; }
+    const dlg = getCartDialog();
+    if (dlg?.open) { try { dlg.close(reason); } catch { dlg.removeAttribute('open'); } }
+  };
+
+  // ===== move menu para portal e wire =====
+  const wireMenu = () => {
+    const details = getDetails();
+    if (!details) return;
+
+    const drawer   = details.querySelector('.menu-drawer');
+    const backdrop = details.querySelector('.menu-drawer__backdrop');
+
+    let portal = document.getElementById('drawer-portal');
+    if (!portal) { portal = document.createElement('div'); portal.id = 'drawer-portal'; document.body.appendChild(portal); }
+    if (drawer && drawer.parentNode !== portal) portal.appendChild(drawer);
+    if (backdrop && backdrop.parentNode !== portal) portal.appendChild(backdrop);
+
+    menuOpen = !!details.open;
+    syncLock();
+
+    if (!details.__menuOnToggle) {
+      details.__menuOnToggle = () => {
+        menuOpen = !!details.open;
+
+        if (menuOpen) {
+          // menu abriu: cancela fila e fecha carrinho
+          pendingCartOpen = false;
+          closeCart('menu-open');
+        } else {
+          // menu fechou: se tinha intenção, abrir carrinho agora
+          if (pendingCartOpen) {
+            pendingCartOpen = false;
+            setTimeout(openCart, 0);
+          }
+        }
+        syncLock();
+      };
+      details.addEventListener('toggle', details.__menuOnToggle);
+    }
+
+    const cbtn = getMenuDrawer()?.querySelector('.menu-drawer__close-button');
+    if (cbtn) cbtn.onclick = (e) => { e.preventDefault(); closeMenu(); };
+
+    const bd = getMenuBackdrop();
+    if (bd) bd.onclick = (e) => { e.preventDefault(); closeMenu(); };
+  };
+
+  // ===== carrinho =====
+  const wireCart = () => {
+    const dlg = getCartDialog();
+    if (!dlg) return;
+
+    // Observar apenas o atributo "open"
+    if (dlg.__mo) dlg.__mo.disconnect();
+    dlg.__mo = new MutationObserver(() => {
+      cartOpen = !!dlg.open;
+      if (cartOpen) closeMenu();
+      syncLock();
+    });
+    dlg.__mo.observe(dlg, { attributes: true, attributeFilter: ['open'] });
+
+    // Quando o dialog fechar (pelo botão do tema, ESC, backdrop…), zera flags
+    if (!dlg.__onClose) {
+      dlg.__onClose = () => { cartOpen = false; pendingCartOpen = false; syncLock(); };
+      dlg.addEventListener('close', dlg.__onClose);
+    }
+
+    // 🔥 Removido: listener de "cancel" (deixa o tema controlar o ESC)
+    if (dlg.__onCancel) { dlg.removeEventListener('cancel', dlg.__onCancel); dlg.__onCancel = null; }
+
+    cartOpen = !!dlg.open;
+    if (cartOpen) closeMenu();
+    syncLock();
+  };
+
+  // ===== clique no ícone do carrinho enquanto o menu estiver aberto -> fila =====
+  const isCartOpenTrigger = (el) => {
+    if (!el) return false;
+    const sel = 'cart-drawer-component [on\\:click="/open"], cart-drawer-component .header-actions__action, [data-cart-open], .js-cart-open';
+    return el.matches?.(sel) || el.closest?.(sel);
+  };
+
+  if (!document.__cartMutexClick) {
+    document.__cartMutexClick = true;
+    document.addEventListener('click', (e) => {
+      if (menuOpen && isCartOpenTrigger(e.target)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        e.stopPropagation();
+        pendingCartOpen = true;
+        closeMenu(); // quando o menu fechar, abrimos o carrinho
+      }
+    }, true);
+  }
+
+  // ===== bloqueia eventos de abrir carrinho enquanto menu aberto (e enfileira) =====
+  if (!document.__cartMutexEvents) {
+    document.__cartMutexEvents = true;
+    ['cart-drawer/open', 'cart-drawer:open', 'cart:open', 'cart:toggle'].forEach((name) => {
+      document.addEventListener(name, (evt) => {
+        if (menuOpen) {
+          evt.preventDefault?.();
+          evt.stopImmediatePropagation?.();
+          pendingCartOpen = true;
+          closeMenu();
+        }
+      }, true);
+    });
+  }
+
+  // ===== atalhos globais (1x) =====
+  if (!document.__cartGlobalShortcuts) {
+    document.__cartGlobalShortcuts = true;
+
+    document.addEventListener('click', (e) => {
+      // menu: deixamos nossa ação
+      if (e.target.closest('#drawer-portal .menu-drawer__close-button')) { e.preventDefault(); closeMenu(); }
+      if (e.target.closest('#drawer-portal .menu-drawer__backdrop'))     { e.preventDefault(); closeMenu(); }
+
+      // carrinho: NÃO fechamos nós; o botão do tema já chama cart-drawer-component/close
+      if (e.target.closest('.cart-drawer__close-button')) {
+        pendingCartOpen = false; // só garantimos que não há intenção pendente
+        // sem preventDefault; deixa o tema fechar
+      }
+    }, { capture: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      // Deixa o carrinho tratar ESC sozinho; só lidamos com o menu
+      pendingCartOpen = false;
+      if (getDetails()?.open) closeMenu();
+    });
+  }
+
+  // ===== ciclo de (re)wire =====
+  const run = () => { wireMenu(); wireCart(); };
+
+  const ready = (fn) => (document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', fn, { once: true })
+    : fn());
+
+  ready(run);
+
+  window.addEventListener('shopify:section:load', run);
+  window.addEventListener('shopify:section:unload', run);
+
+  if (!window.__cartDrawerObserver) {
+    const debounce = (fn, t = 50) => { let id; return () => { clearTimeout(id); id = setTimeout(fn, t); }; };
+    const debouncedRun = debounce(run, 50);
+
+    window.__cartDrawerObserver = new MutationObserver((mutations) => {
+      const needs = mutations.some((m) =>
+        [...(m.addedNodes || []), ...(m.removedNodes || [])].some((n) =>
+          n instanceof Element &&
+          (n.matches?.('#Details-menu-drawer-container, cart-drawer-component, #drawer-portal') ||
+           n.querySelector?.('#Details-menu-drawer-container, cart-drawer-component, #drawer-portal'))
+        )
+      );
+      if (needs) debouncedRun();
+    });
+    window.__cartDrawerObserver.observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
+
+<cart-drawer-component
+  class="cart-drawer"
+  {{ block.shopify_attributes }}
+  {% if settings.auto_open_cart_drawer %}
+    auto-open
+  {% endif %}
+>
+  <button
+    class="button header-actions__action button-unstyled"
+    on:click="/open"
+    aria-label="{{ 'accessibility.open_cart_drawer' | t }} {{ 'accessibility.cart_count' | t}}: {{ cart.item_count }}"
+  >
+    {% render 'cart-icon-component' %}
+  </button>
+
+  <dialog
+    ref="dialog"
+    class="cart-drawer__dialog dialog-modal dialog-drawer color-{{ settings.drawer_color_scheme }}{% if cart.empty? %} cart-drawer--empty{%endif%}"
+    scroll-lock
+  >
+    <div class="cart-drawer__inner">
+      <cart-items-component
+        class="cart-items-component"
+        data-section-id="{{ section.id }}"
+      >
+        {%- if cart.empty? -%}
+          <div class="cart-drawer__header">
+            <button
+              ref="closeButton"
+              on:click="cart-drawer-component/close"
+              class="button button-unstyled close-button popup-link__close"
+              aria-label="{{ 'actions.close_dialog' | t }}"
+            >
+              <span class="svg-wrapper">
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          </div>
+
+          <div
+            class="cart-drawer__content motion-reduce"
+            aria-label="{{ 'accessibility.cart' | t }}"
+          >
+            <span class="cart-drawer__heading h3 cart-drawer__heading--empty">
+              {{ 'content.your_cart_is_empty' | t }}
+            </span>
+
+            <div class="cart-drawer__items">
+              {% render 'cart-products' %}
+            </div>
+          </div>
+        {%- else -%}
+          <div
+            class="cart-drawer__header"
+            id="cart-drawer-header"
+          >
+            <span class="cart-drawer__heading h3">
+              {{ 'content.cart_title' | t }}
+              {% render 'cart-bubble' %}
+            </span>
+
+            <button
+              ref="closeButton"
+              on:click="cart-drawer-component/close"
+              class="button button-unstyled close-button popup-link__close"
+              aria-label="{{ 'actions.close_dialog' | t }}"
+            >
+              <span class="svg-wrapper">
+                {{- 'icon-close.svg' | inline_asset_content -}}
+              </span>
+            </button>
+          </div>
+
+          <div
+            class="cart-drawer__content motion-reduce"
+            aria-label="{{ 'accessibility.cart' | t }}"
+            style="--header-height: 60px;"
+          >
+            <scroll-hint
+              class="cart-drawer__items"
+            >
+              {% render 'cart-products' %}
+            </scroll-hint>
+
+            <div
+              class="cart-drawer__summary"
+            >
+              {% render 'cart-summary' %}
+            </div>
+          </div>
+        {%- endif -%}
+      </cart-items-component>
+    </div>
+  </dialog>
+</cart-drawer-component>
+
+{% stylesheet %}
+  .cart-items-component {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-drawer__heading .cart-bubble {
+    border-radius: var(--style-border-radius-buttons-primary);
+    aspect-ratio: auto;
+    padding: var(--cart-padding);
+  }
+
+  .cart-drawer__heading .cart-bubble[data-maintain-ratio] {
+    aspect-ratio: 1;
+  }
+
+  .cart-drawer__header {
+    background-color: var(--color-background);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--cart-drawer-padding);
+    border-bottom: var(--style-border-width) solid none;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+
+    @media screen and (min-width: 750px) {
+      padding: var(--cart-drawer-padding-desktop);
+    }
+  }
+
+  .cart-drawer__dialog {
+    overflow: hidden;
+  }
+
+  .cart-drawer__inner {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .cart-drawer__content {
+    height: calc(100% - var(--header-height));
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cart-drawer__summary {
+    background-color: var(--color-background);
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+  }:root{
+  --drawer-side-gap: max(12px, env(safe-area-inset-left), env(safe-area-inset-right));
+  --drawer-bottom-gap: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 750px){
+  #drawer-portal .menu-drawer{
+    width: min(400px, calc(100vw - 2*var(--drawer-side-gap))) !important;
+  }
+}
+html.menu-drawer-open #drawer-portal .menu-drawer{
+  transform: translateY(0) !important;     
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+html.menu-drawer-open, body.menu-drawer-open { overflow: hidden; overflow-anchor: none; }
+body.drawer-open {
+  position: fixed; width: 100%;
+  left: 0; right: 0;
+  top: var(--drawer-scroll-top, 0);
+}
+html.menu-drawer-open, body.menu-drawer-open { overflow: hidden; overflow-anchor: none; }
+html.drawer-open { scroll-behavior: auto; } 
+
+  
+{% endstylesheet %}

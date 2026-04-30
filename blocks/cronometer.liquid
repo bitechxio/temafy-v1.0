@@ -1,0 +1,205 @@
+
+{%- liquid
+  assign bg_image = block.settings.image
+  assign date_str = block.settings.date | strip
+  assign hour_str = block.settings.hour | strip
+-%}
+
+<div id="cronometer-{{ section.id }}-{{ block.id }}" class="dm-countdown color-{{ block.settings.color_scheme }} gradient" aria-label="Cronômetro de oferta">
+  <div class="dm-countdown__wrap">
+    <div class="dm-countdown__bar"{% if bg_image %} style="background-image:url('{{ bg_image | image_url: width: 2000 }}')" {% endif %}>
+      <div class="dm-countdown__left">
+        <span class="dm-countdown__icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 20 20" style="fill: var(--color-foreground)">
+                <path d="M18.7014 11.3962C18.7014 16.075 14.9085 19.8679 10.2297 19.8679C5.55095 19.8679 1.75806 16.075 1.75806 11.3962C1.75806 6.71746 5.55095 2.92457 10.2297 2.92457C14.9085 2.92457 18.7014 6.71746 18.7014 11.3962ZM10.2297 18.8679C14.3562 18.8679 17.7014 15.5227 17.7014 11.3962C17.7014 7.26974 14.3562 3.92457 10.2297 3.92457C6.10323 3.92457 2.75806 7.26974 2.75806 11.3962C2.75806 15.5227 6.10323 18.8679 10.2297 18.8679Z" />
+                <path
+                d="M10.7203 1.7782H9.7392C9.18691 1.7782 8.7392 2.22591 8.7392 2.7782V2.92456H11.7203V2.7782C11.7203 2.22591 11.2726 1.7782 10.7203 1.7782ZM9.7392 0.778198C8.63463 0.778198 7.7392 1.67363 7.7392 2.7782V3.92456H12.7203V2.7782C12.7203 1.67363 11.8249 0.778198 10.7203 0.778198H9.7392Z"
+                fill-rule="evenodd"
+                />
+                <path d="M8.98448 11.3963C8.98448 10.7086 9.54201 10.1511 10.2298 10.1511C10.9175 10.1511 11.475 10.7086 11.475 11.3963C11.475 12.0841 10.9175 12.6416 10.2298 12.6416C9.54201 12.6416 8.98448 12.0841 8.98448 11.3963Z" />
+                <path d="M9.72974 11.3962C9.72974 11.1201 9.95359 10.8962 10.2297 10.8962H15.2108C15.487 10.8962 15.7108 11.1201 15.7108 11.3962C15.7108 11.6724 15.487 11.8962 15.2108 11.8962H10.2297C9.95359 11.8962 9.72974 11.6724 9.72974 11.3962Z" />
+                <path d="M10.2297 5.91517C10.5059 5.91517 10.7297 6.13902 10.7297 6.41517V8.90572C10.7297 9.18186 10.5059 9.40572 10.2297 9.40572C9.95359 9.40572 9.72974 9.18186 9.72974 8.90572V6.41517C9.72974 6.13902 9.95359 5.91517 10.2297 5.91517Z" />
+                <path d="M13.9544 7.30685C14.1497 7.50211 14.1497 7.8187 13.9544 8.01396L12.1934 9.77505C11.9981 9.97031 11.6815 9.97031 11.4862 9.77505C11.291 9.57978 11.291 9.2632 11.4862 9.06794L13.2473 7.30685C13.4426 7.11159 13.7592 7.11159 13.9544 7.30685Z" />
+            </svg>
+        </span>
+        <div class="dm-countdown__text">{{ block.settings.text }}</div>
+      </div>
+
+      <div class="dm-countdown__right">
+        <span class="dm-countdown__label">Acaba em:</span>
+        <div class="dm-countdown__boxes" role="timer" aria-live="polite" aria-atomic="true">
+          <span class="dm-countdown__box" data-part="days">00</span>
+          <span class="dm-countdown__box" data-part="hours">00</span>
+          <span class="dm-countdown__box" data-part="minutes">00</span>
+          <span class="dm-countdown__box" data-part="seconds">00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .dm-countdown {
+        border-radius: var(--rounded-layout);
+        overflow: hidden;
+    }
+    .dm-countdown__wrap{
+      width:100%;
+      margin-inline:auto;
+    }
+    .dm-countdown__bar{
+      display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+      padding: 14px;
+      flex-wrap: wrap;
+      background: var(--gradient-background, rgb(var(--color-background)));
+      color: rgb(var(--color-foreground));
+      {% if bg_image %}background-size:cover;background-position:center;{% endif %}
+    }
+    .dm-countdown__left{display:flex;align-items:center;gap:.6rem;min-width:0}
+    .dm-countdown__icon{font-size:1.25rem;line-height:1}
+    .dm-countdown__text{font-weight:700}
+    .dm-countdown__right{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+    .dm-countdown__label{font-weight:700;opacity:.95}
+    .dm-countdown__boxes{display:flex;gap:.5rem}
+    .dm-countdown__box{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width: 44px;
+      padding: 14px 0;
+      border-radius: calc(var(--rounded-layout) - 6px);
+      background: rgba(var(--color-foreground-rgb) / 20%);
+      font-weight: 800;
+      letter-spacing: .02em;
+      line-height: 1;
+      color: var(--color-foreground);
+    }
+    @media (max-width: 480px){
+      .dm-countdown__bar{
+        padding: .9rem;
+      }
+      .dm-countdown__label{display:none}
+      .dm-countdown__box{
+        min-width: 44px;
+        padding: 14px 0;
+      }
+    }
+  </style>
+
+    <script>
+    (() => {
+        const root = document.getElementById('cronometer-{{ section.id }}-{{ block.id }}');
+        if (!root) return;
+
+        // Valores vindos do schema (DD/MM/YYYY e HH ou HH:MM)
+        const dateStr = {{ date_str | json }};
+        const hourStrInput = {{ hour_str | json }};
+
+        // Data (DD/MM/YYYY)
+        const dm = (dateStr || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!dm) { root.style.display = 'none'; return; }
+
+        const d = parseInt(dm[1], 10);
+        const m = parseInt(dm[2], 10) - 1; // 0-index
+        const y = parseInt(dm[3], 10);
+
+        // Hora: se vazio -> 23:59 (de acordo com seu schema/info)
+        let hh = 23, mm = 59;
+        if (hourStrInput) {
+        const hm = hourStrInput.match(/^(\d{1,2})(?::(\d{1,2}))?$/);
+        if (hm) {
+            hh = Math.min(23, parseInt(hm[1], 10) || 0);
+            mm = Math.min(59, hm[2] ? parseInt(hm[2], 10) || 0 : 0);
+        }
+        }
+
+        const deadline = new Date(y, m, d, hh, mm, 0, 0);
+
+        const el = {
+        days: root.querySelector('[data-part="days"]'),
+        hours: root.querySelector('[data-part="hours"]'),
+        minutes: root.querySelector('[data-part="minutes"]'),
+        seconds: root.querySelector('[data-part="seconds"]')
+        };
+
+        const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+
+        function tick() {
+        const now = new Date().getTime();
+        const end = deadline.getTime();
+        let diff = end - now;
+
+        if (diff <= 0) {
+            clearInterval(timer);
+            root.style.display = 'none'; // esconde quando acabar
+            return;
+        }
+
+        const secTotal = Math.floor(diff / 1000);
+        const days = Math.floor(secTotal / 86400);
+        const hours = Math.floor((secTotal % 86400) / 3600);
+        const minutes = Math.floor((secTotal % 3600) / 60);
+        const seconds = secTotal % 60;
+
+        if (el.days) el.days.textContent = days < 10 ? '0' + days : '' + days; // mantém 2 dígitos
+        if (el.hours) el.hours.textContent = pad2(hours);
+        if (el.minutes) el.minutes.textContent = pad2(minutes);
+        if (el.seconds) el.seconds.textContent = pad2(seconds);
+        }
+
+        tick();
+        const timer = setInterval(tick, 1000);
+    })();
+    </script>
+</div>
+
+{% schema %}
+{
+  "name": "Cronômetro",
+  "tag": null,
+  "settings": [
+    {
+        "type": "richtext",
+        "id": "text",
+        "label": "Texto",
+        "default": "<p>Black Friday — Até <b>20% OFF</b></p>"
+    },
+    {
+        "type": "text",
+        "id": "date",
+        "label": "Data",
+        "default": "28/11/2025 - 2026",
+        "info": "Sempre utilize a formatação de data DD/MM/YYYY. Iniciando pelo dia, mês e o ano."
+    },
+    {
+        "type": "text",
+        "id": "hour",
+        "label": "Hora",
+        "default": "23:59",
+        "info": "Sempre utilize a formatação de 24 horas. Exemplo: 11:59. Se vazio, 23:59 do dia final da data é o resultado."
+    },
+    {
+        "type": "header",
+        "content": "Aparência"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Esquema",
+      "default": "scheme-1"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagem de fundo",
+      "info": "Se vazio, a cor de fundo do esquema é o resultado"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Cronômetro",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}
+{% # theme-check-enable %}

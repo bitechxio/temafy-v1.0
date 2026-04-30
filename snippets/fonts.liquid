@@ -1,0 +1,186 @@
+{%- comment -%}
+  Snippet: fonts-typography-2.liquid
+  Usa as configs de "Tipografia 2":
+  - heading_font (font_picker)
+  - text_font (font_picker)
+  - heading_letter_spacing (%)
+  - heading_text_transform (normal/lowercase/uppercase)
+  - text_font_size_mobile (px)
+  - text_font_size_desktop (px)
+  - text_font_letter_spacing (%)
+{%- endcomment -%}
+
+{%- unless settings.text_font.system? and settings.heading_font.system? -%}
+  <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+{%- endunless -%}
+
+{% # theme-check-disable %}
+{%- unless settings.text_font.system? -%}
+  <link
+    rel="preload"
+    as="font"
+    href="{{ settings.text_font | font_url }}"
+    type="font/woff2"
+    crossorigin
+  >
+{%- endunless -%}
+{%- unless settings.heading_font.system? -%}
+  <link
+    rel="preload"
+    as="font"
+    href="{{ settings.heading_font | font_url }}"
+    type="font/woff2"
+    crossorigin
+  >
+{%- endunless -%}
+{% # theme-check-enable %}
+
+<style>
+  {{ settings.text_font | font_face: font_display: 'swap' }}
+  {{ settings.heading_font | font_face: font_display: 'swap' }}
+
+  :root{
+    --heading-font-family: {{ settings.heading_font.family }}, {{ settings.heading_font.fallback_families }};
+    --heading-font-weight: {{ settings.heading_font.weight }};
+    --heading-font-style: {{ settings.heading_font.style }};
+    --heading-text-transform: {{ settings.heading_text_transform }};
+    --heading-letter-spacing: {% if direction == 'rtl' %}0{% else %}{{ settings.heading_letter_spacing | divided_by: 100.0 }}em{% endif %};
+    --subheading-text-transform: {{ settings.subheading_text_transform }};
+    --text-font-family: {{ settings.text_font.family }}, {{ settings.text_font.fallback_families }};
+    --text-font-weight: {{ settings.text_font.weight }};
+    --text-font-style: {{ settings.text_font.style }};
+    --text-letter-spacing: {% if direction == 'rtl' %}0{% else %}{{ settings.text_font_letter_spacing | divided_by: 100.0 }}em{% endif %};
+
+    --text-h0: {% if settings.heading_font_size == 'small' %}2.5rem{% elsif settings.heading_font_size == 'medium' %}2.75rem{% else %}3rem{% endif %};
+    --text-h1: {% if settings.heading_font_size == 'small' %}1.75rem{% elsif settings.heading_font_size == 'medium' %}2rem{% else %}2.5rem{% endif %};
+    --text-h2: {% if settings.heading_font_size == 'small' %}1.5rem{% elsif settings.heading_font_size == 'medium' %}1.75rem{% else %}2rem{% endif %};
+    --text-h3: {% if settings.heading_font_size == 'small' %}1.375rem{% elsif settings.heading_font_size == 'medium' %}1.375rem{% else %}1.5rem{% endif %};
+    --text-h4: {% if settings.heading_font_size == 'small' %}1.125rem{% elsif settings.heading_font_size == 'medium' %}1.125rem{% else %}1.375rem{% endif %};
+    --text-h5: {% if settings.heading_font_size == 'small' %}1.125rem{% elsif settings.heading_font_size == 'medium' %}1.125rem{% else %}1.125rem{% endif %};
+    --text-h6: {% if settings.heading_font_size == 'small' %}1rem{% elsif settings.heading_font_size == 'medium' %}1rem{% else %}1rem{% endif %};
+    --text-xs: {{ settings.text_font_size_mobile | minus: 3 | at_least: 10 | divided_by: 16.0 }}rem;
+    --text-sm: {{ settings.text_font_size_mobile | minus: 2 | at_least: 11 | divided_by: 16.0 }}rem;
+    --text-base: {{ settings.text_font_size_mobile | divided_by: 16.0 }}rem;
+    --text-lg: {{ settings.text_font_size_mobile | plus: 4 | divided_by: 16.0 }}rem;
+  }
+
+
+  body,
+  p,
+  span,
+  li,
+  a,
+  button,
+  input,
+  textarea {
+    font-family: var(--text-font-family);
+    font-weight: var(--text-font-weight);
+    font-style: var(--text-font-style);
+    letter-spacing: var(--text-letter-spacing);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  body {
+    font-size: var(--text-base);
+  }
+
+  h1, .h1,
+  h2, .h2,
+  h3, .h3,
+  h4, .h4,
+  h5, .h5,
+  h6, .h6 {
+    font-family: var(--heading-font-family);
+    font-weight: var(--heading-font-weight);
+    font-style: var(--heading-font-style);
+    letter-spacing: var(--heading-letter-spacing);
+    text-transform: var(--heading-text-transform);
+    overflow-wrap: anywhere;
+    margin: 0;
+  }  
+  .h0 {
+    font-size: var(--text-h0);
+    line-height: 1;
+  }  
+  .h1, h1 {
+    font-size: var(--text-h1);
+    line-height: 1.1;
+  }  
+  .h2, h2 {
+    font-size: var(--text-h2);
+    line-height: 1.1;
+  }  
+  .h3, h3 {
+    font-size: var(--text-h3);
+    line-height: 1.2;
+  }  
+  .h4, h4 {
+    font-size: var(--text-h4);
+    line-height: 1.3;
+  }  
+  .h5, h5 {
+    font-size: var(--text-h5);
+    line-height: 1.4;
+  }  
+  .h6, h6 {
+    font-size: var(--text-h6);
+    line-height: 1.4;
+  }    
+  .subheading {
+    text-transform: var(--subheading-text-transform);
+  }
+
+  .small,
+  .text-sm {
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .text-xs {
+    font-size: var(--text-xs);
+    line-height: 1.3;
+  }
+
+  .text-base {
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: 1.5;
+  }
+
+@media (max-width: 700px) {
+  .h0 {
+    font-size: calc(var(--text-h0) - 40%);
+    line-height: 1;
+  }  
+  .h1, h1 {
+    font-size: calc(var(--text-h1) - 40%);
+    line-height: 1.1;
+  }  
+  .h2, h2 {
+    font-size: calc(var(--text-h2) - 35%);
+    line-height: 1.1;
+  }  
+  .h3, h3 {
+    font-size: calc(var(--text-h3) - 30%);
+    line-height: 1.2;
+  }  
+  .h4, h4 {
+    font-size: calc(var(--text-h4) - 20%);
+    line-height: 1.3;
+  }  
+  .h5, h5 {
+    font-size: calc(var(--text-h5) - 20%);
+    line-height: 1.4;
+  }  
+  .h6, h6 {
+    font-size: calc(var(--text-h6) - 20%);
+    line-height: 1.4;
+  }
+}
+
+</style>

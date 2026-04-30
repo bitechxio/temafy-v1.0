@@ -1,0 +1,119 @@
+{% capture submit_button %}
+  {% content_for 'block', type: 'contact-form-submit-button', id: 'submit-button' %}
+{% endcapture %}
+
+{% render 'contact-form', settings: block.settings, submit_button: submit_button %}
+
+{% schema %}
+{
+  "name": "t:names.contact_form",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Textos dos campos"
+    },
+    {
+      "type": "text",
+      "id": "label_name",
+      "label": "Label – Nome",
+      "default": "Nome"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_name",
+      "label": "Placeholder – Nome",
+      "default": "Nmome"
+    },
+    {
+      "type": "text",
+      "id": "label_email",
+      "label": "Label – Email",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_email",
+      "label": "Placeholder – Email",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "label_phone",
+      "label": "Label – Telefone",
+      "default": "Telefone"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_phone",
+      "label": "Placeholder – Telefone",
+      "default": "Telefone"
+    },
+    {
+      "type": "text",
+      "id": "label_body",
+      "label": "Label – Mensagem",
+      "default": "Mensagem"
+    },
+    {
+      "type": "text",
+      "id": "placeholder_body",
+      "label": "Placeholder – Mensagem",
+      "default": "Mensagem"
+    },
+
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Largura (desktop)",
+      "options": [
+        { "value": "fit-content", "label": "Automática" },
+        { "value": "custom", "label": "Personalizada" }
+      ],
+      "default": "fit-content"
+    },
+    {
+      "type": "range",
+      "id": "custom_width",
+      "label": "Largura (%)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ block.settings.width == 'custom' }}"
+    },
+    {
+      "type": "select",
+      "id": "width_mobile",
+      "label": "Largura (mobile)",
+      "options": [
+        { "value": "fit-content", "label": "Automática" },
+        { "value": "custom", "label": "Personalizada" }
+      ],
+      "default": "fit-content"
+    },
+    {
+      "type": "range",
+      "id": "custom_width_mobile",
+      "label": "Largura mobile (%)",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100,
+      "visible_if": "{{ block.settings.width_mobile == 'custom' }}"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Formulário de contato",
+      "category": "Formulários"
+    }
+  ]
+}
+{% endschema %}

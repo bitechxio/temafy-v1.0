@@ -1,0 +1,36 @@
+{%- capture _class -%}
+  {%- if gradient != blank -%}
+    text-gradient
+  {%- elsif text_color != blank and text_color != 'rgba(0,0,0,0)' -%}
+    text-custom
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if style == 'outline' -%}
+  {%- assign _class = _class | append: ' text-stroke' -%}
+{%- endif -%}
+
+{%- capture _style -%}
+  {%- if gradient != blank -%}
+    --gradient: {{ gradient }};
+  {%- elsif text_color != blank and text_color != 'rgba(0,0,0,0)' -%}
+    --text-color: {{ text_color.rgb }};
+  {%- endif -%}
+  {%- if stroke_width != blank -%}
+    --stroke-width: {{ stroke_width }}px;
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture text_content -%}
+  {%- if apparition_effect -%}
+    <span class="split-lines">{{ content | strip | escape }}</span>
+  {%- else -%}
+    {{ content | strip | escape }}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if _class != blank -%}
+  <span class="{{ _class | strip }}" style="{{ _style | strip }}">{{- text_content -}}</span>
+{%- else -%}
+  {{- text_content -}}
+{%- endif -%}

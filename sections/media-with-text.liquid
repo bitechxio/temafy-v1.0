@@ -1,0 +1,260 @@
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<section
+  id="media-with-text-{{ section.id }}"
+    class="
+    section
+    section--page-width
+    color-{{ section.settings.color_scheme }}
+    section-media-rows
+    spacing-style
+    "
+  style="
+  {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+  {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+  "
+>
+  <media-rows size="{{ section.settings.media_height | default: 'auto' }}">
+    {% for block in section.blocks %}
+      {% if block.type == 'row' %}
+        {%- liquid
+
+        assign reverse = false
+        if block.settings.media_position == 'right'
+            assign reverse = true
+        endif
+
+        assign content_align = block.settings.content_alignment | default: 'left'
+        assign heading_size = block.settings.heading_size | default: 'h3'
+        case block.settings.button_style
+            when 'secondary'
+            assign btn_class = 'button-secondary'
+            when 'link'
+            assign btn_class = 'link'
+            when 'unstyled'
+            assign btn_class = 'button button-unstyled'
+            else
+            assign btn_class = 'button'
+        endcase
+        -%}
+
+        <article class="mw__row align--{{ content_align }} {% if reverse %}is-reverse{% endif %}" {{ block.shopify_attributes }}>
+          <div class="mw__media">
+            {% if block.settings.image %}
+              {{ block.settings.image
+                | image_url: width: 2000
+                | image_tag:
+                    loading: 'lazy',
+                    widths: '640,900,1200,1600,2000',
+                    sizes: '(min-width: 750px) 50vw, 100vw',
+                    alt: block.settings.image.alt | escape
+              }}
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+            {% endif %}
+          </div>
+
+          <div class="mw__content prose">
+            {% if block.settings.subheading != blank %}
+              <p class="subheading">{{ block.settings.subheading | escape }}</p>
+            {% endif %}
+            {% if block.settings.heading != blank %}
+              <p class="{{ heading_size }}">{{ block.settings.heading | escape }}</p>
+            {% endif %}
+            {% if block.settings.text != blank %}
+              <p>{{ block.settings.text | escape }}</p>
+            {% endif %}
+
+            {% if block.settings.button_label != blank and block.settings.button_link != blank %}
+              <a
+                href="{{ block.settings.button_link }}"
+                class="{{ btn_class }} {{ btn_class }}--{{ block.id }}"
+                {% if block.settings.button_newtab %}target="_blank" rel="noopener noreferrer"{% endif %}
+              >
+                {{ block.settings.button_label | escape }}
+              </a>
+            {% endif %}
+          </div>
+        </article>
+      {% endif %}
+    {% endfor %}
+  </media-rows>
+</section>
+
+{% stylesheet %}
+.section-media-rows .link { text-decoration: none; text-decoration-color: currentcolor; }
+.section-media-rows .link:hover { color: var(--color-primary-hover); text-decoration-color: transparent; }
+{% endstylesheet %}
+
+{% if settings.card_hover_effect == 'subtle-zoom' or settings.card_hover_effect == 'scale' %}
+  <style>
+    .mw__media img,
+    .mw__media svg {
+        transform: scale(1);
+        transition: transform .5s ease-out;
+        will-change: transform;
+    }
+
+    @media (hover: hover) {
+        .mw__row:hover .mw__media img,
+        .mw__row:hover .mw__media svg {
+        transform: scale(1.05);
+        }
+    }
+
+    .mw__row:focus-within .mw__media img,
+    .mw__row:focus-within .mw__media svg {
+        transform: scale(1.05);
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Mídia com texto",
+  "class": "section-media-rows",
+  "disabled_on": { "groups": ["header", "footer"] },
+  "settings": [
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "media_height",
+      "label": "Altura da mídia",
+      "options": [
+        { "value": "auto",   "label": "Automático" },
+        { "value": "small",  "label": "Pequena" },
+        { "value": "medium", "label": "Média" },
+        { "value": "large",  "label": "Grande" }
+      ],
+      "default": "medium"
+    },
+
+    { "type": "header", "content": "Aparência" },
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de cores", "default": "scheme-1" },
+
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+
+  ],
+  "blocks": [
+    {
+      "type": "row",
+      "name": "Seção",
+      "settings": [
+        { "type": "header", "content": "Layout" },
+        {
+            "type": "select",
+            "id": "content_alignment",
+            "label": "Alinhamento do conteúdo",
+            "options": [
+            { "value": "left", "label": "Esquerda" },
+            { "value": "center", "label": "Centro" },
+            { "value": "right", "label": "Direita" }
+            ],
+            "default": "left"
+        },
+
+        { "type": "header", "content": "Mídia" },
+        { "type": "image_picker", "id": "image", "label": "Imagem" },
+        {
+            "type": "select",
+            "id": "media_position",
+            "label": "Posição da imagem (desktop)",
+            "options": [
+            { "value": "left",  "label": "Esquerda" },
+            { "value": "right", "label": "Direita" }
+            ],
+            "default": "left"
+        },
+
+        { "type": "header", "content": "Conteúdo" },
+        { "type": "text", "id": "subheading", "label": "Subtítulo", "default": "Subtítulo" },
+        { "type": "text", "id": "heading", "label": "Título", "default": "Título" },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Tamanho do título",
+          "options": [
+            { "value": "h1", "label": "Título 1" },
+            { "value": "h2", "label": "Título 2" },
+            { "value": "h3", "label": "Título 3" },
+            { "value": "h4", "label": "Título 4" },
+            { "value": "h5", "label": "Título 5" },
+            { "value": "h6", "label": "Título 6" }
+          ],
+          "default": "h3"
+        },
+        { "type": "text", "id": "text", "label": "Texto", "default": "Use este texto para compartilhar informações sobre sua marca com seus clientes." },
+
+        { "type": "header", "content": "Botão" },
+        { "type": "text", "id": "button_label", "label": "Texto do botão" },
+        { "type": "url",  "id": "button_link",  "label": "Link" },
+        { "type": "checkbox", "id": "button_newtab", "label": "Abrir em nova aba" },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Estilo do botão",
+          "options": [
+            { "value": "primary",   "label": "Principal" },
+            { "value": "secondary", "label": "Secundário" },
+            { "value": "link",      "label": "Link" },
+            { "value": "unstyled",  "label": "Sem estilo" }
+          ],
+          "default": "primary"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Mídia com texto",
+      "category": "Conteúdo",
+      "settings": {
+        "media_height": "medium",
+        "color_scheme": "scheme-1", 
+        "padding_block_start": true,
+        "padding_block_end": false
+      },
+      "blocks": [
+        {
+          "type": "row",
+          "settings": {
+            "content_alignment": "center",
+            "media_position": "left",
+            "subheading": "SUBTÍTULO",
+            "heading": "Título da primeira seção de mídia com texto.",
+            "heading_size": "h2",
+            "text": "Este espaço é dedicado a destacar os principais diferenciais do produto, evidenciando seus benefícios práticos e o cuidado presente em seu design e estética. A proposta é apresentar de forma objetiva como cada detalhe contribui para a experiência do usuário, unindo funcionalidade, qualidade e estilo em uma única solução."
+          }
+        },
+        {
+          "type": "row",
+          "settings": {
+            "content_alignment": "center",
+            "media_position": "right",
+            "subheading": "SUBTÍTULO",
+            "heading": "Título da segunda seção de mídia com texto. Fale sobre seu negócio.",
+            "heading_size": "h2",
+            "text": "",
+            "button_label": "SABER MAIS",
+            "button_link": "shopify://collections/all",
+            "button_style": "secondary",
+            "button_newtab": false
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

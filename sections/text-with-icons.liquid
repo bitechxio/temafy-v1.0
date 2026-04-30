@@ -1,0 +1,269 @@
+{%- if section.blocks.size > 0 -%}
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+
+<section
+  id="dmx-twi-{{ section.id }}"
+  class="
+    dmx-twi
+    section
+    section--page-width
+    color-{{ section.settings.color_scheme }}
+    section-text-icons
+    spacing-style
+  "
+  data-dmx-sig="twi"
+  data-dmx-version="1"
+  style="
+    {% if section.settings.padding_block_start %}--padding-block-start: var(--padding-b-s);{% endif %}
+    {% if section.settings.padding_block_end %}--padding-block-end: var(--padding-b-e);{% endif %}
+    --twi-icon-size: {{ section.settings.icon_size | default: 48 }}px;
+  "
+  aria-label="Texto com ícones"
+>
+  <div class="twi">
+    <div
+      class="twi__list align--{{ section.settings.alignment }}{% if section.settings.stack_on_mobile %} twi__list--stack{% else %} twi__list--scroll{% endif %}"
+      role="list"
+    >
+      {%- for block in section.blocks -%}
+        <article id="twi-item-{{ section.id }}-{{ forloop.index0 }}" class="twi__item prose" role="listitem" {{ block.shopify_attributes }}>
+          <span class="twi__icon" aria-hidden="true">
+            {% unless block.settings.icon == 'none' %}
+              <svg
+                class="twi__icon-media"
+                width="{{ section.settings.icon_size }}"
+                height="{{ section.settings.icon_size }}"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                {% render 'icon', icon: block.settings.icon %}
+              </svg>
+            {% endunless %}
+          </span>
+
+          {%- if block.settings.title != blank -%}
+            <span class="{{ block.settings.title_size | default: 'h3' }}">{{ block.settings.title }}</span>
+          {%- endif -%}
+
+          {%- if block.settings.text != blank -%}
+            {{ block.settings.text }}
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+
+    {% if section.blocks.size > 1 and section.settings.stack_on_mobile == false %}
+      <div class="twi__dots" style="color: var(--color-foreground)">
+        {% for i in (1..section.blocks.size) %}
+          <button
+            class="twi__dot"
+            style="background: var(--color-foreground)"
+            type="button"
+            data-index="{{ forloop.index0 }}"
+            aria-controls="twi-item-{{ section.id }}-{{ forloop.index0 }}"
+            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+          >
+            <span class="sr-only">Ir para item {{ i }}</span>
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+{%- endif -%}
+
+<script>
+  (() => {
+    const root = document.getElementById('dmx-twi-{{ section.id }}');
+    if (!root) return;
+
+    const list = root.querySelector('.twi__list--scroll');
+    const dots = Array.from(root.querySelectorAll('.twi__dot'));
+    const items = Array.from(root.querySelectorAll('.twi__item'));
+    if (!list || dots.length === 0 || items.length === 0) return;
+
+    // Clique nos dots -> scroll para o item correspondente
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        const target = items[i];
+        if (!target) return;
+        list.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+        updateActive(i); // feedback imediato
+      });
+    });
+
+    // Atualizar dot ativo conforme o scroll/arraste
+    let ticking = false;
+    function onScroll() {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const sl = list.scrollLeft;
+        let idx = 0;
+        let best = Infinity;
+        for (let i = 0; i < items.length; i++) {
+          const d = Math.abs(items[i].offsetLeft - sl);
+          if (d < best) { best = d; idx = i; }
+        }
+        updateActive(idx);
+        ticking = false;
+      });
+    }
+
+    function updateActive(activeIdx) {
+      dots.forEach((dot, i) => dot.setAttribute('aria-current', i === activeIdx ? 'true' : 'false'));
+    }
+
+    list.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll(); // sync inicial
+  })();
+</script>
+
+{%- render 'twi-style', section_id: section.id -%}
+
+{% schema %}
+{
+  "name": "Texto com ícones",
+  "max_blocks": 8,
+  "settings": [
+    { "type": "color_scheme", "id": "color_scheme", "label": "Esquema de cores", "default": "scheme-1" },
+    { "type": "checkbox", "id": "stack_on_mobile", "label": "Empilhar no mobile", "default": true },
+
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alinhamento",
+      "options": [
+        { "value": "left", "label": "Esquerda" },
+        { "value": "center", "label": "Centro" },
+        { "value": "right", "label": "Direita" }
+      ],
+      "default": "center"
+    },
+
+    { "type": "range", "id": "icon_size", "label": "Tamanho dos ícones", "min": 15, "max": 120, "step": 5, "default": 30, "unit": "px" },
+
+    { "type": "header", "content": "Preenchimento", "info": "Ajuste o tamanho do espaçamento nas configurações do tema, em layout da página." },
+    {
+      "type": "checkbox",
+      "id": "padding_block_start",
+      "label": "Parte superior",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "padding_block_end",
+      "label": "Parte inferior",
+      "default": false
+    }
+
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Ícone",
+          "options": [
+            { "value": "none", "label": "Nenhum" },
+            { "value": "apple", "label": "Maçã" },
+            { "value": "arrow", "label": "Seta" },
+            { "value": "banana", "label": "Banana" },
+            { "value": "bottle", "label": "Garrafa" },
+            { "value": "box", "label": "Caixa" },
+            { "value": "carrot", "label": "Cenoura" },
+            { "value": "chat_bubble", "label": "Balão de chat" },
+            { "value": "check_box", "label": "Caixa de seleção" },
+            { "value": "clipboard", "label": "Prancheta" },
+            { "value": "dairy", "label": "Laticínios" },
+            { "value": "dairy_free", "label": "Sem laticínios" },
+            { "value": "dryer", "label": "Secadora" },
+            { "value": "eye", "label": "Olho" },
+            { "value": "fire", "label": "Fogo" },
+            { "value": "gluten_free", "label": "Sem glúten" },
+            { "value": "heart", "label": "Coração" },
+            { "value": "iron", "label": "Ferro de passar" },
+            { "value": "leaf", "label": "Folha" },
+            { "value": "leather", "label": "Couro" },
+            { "value": "lightning_bolt", "label": "Raio" },
+            { "value": "lipstick", "label": "Batom" },
+            { "value": "lock", "label": "Cadeado" },
+            { "value": "map_pin", "label": "Pin de mapa" },
+            { "value": "nut_free", "label": "Sem castanhas" },
+            { "value": "pants", "label": "Calça" },
+            { "value": "paw_print", "label": "Pegada" },
+            { "value": "pepper", "label": "Pimenta" },
+            { "value": "perfume", "label": "Perfume" },
+            { "value": "plane", "label": "Avião" },
+            { "value": "plant", "label": "Planta" },
+            { "value": "price_tag", "label": "Etiqueta de preço" },
+            { "value": "question_mark", "label": "Interrogação" },
+            { "value": "recycle", "label": "Reciclar" },
+            { "value": "return", "label": "Devolução" },
+            { "value": "ruler", "label": "Régua" },
+            { "value": "serving_dish", "label": "Travessa" },
+            { "value": "shirt", "label": "Camiseta" },
+            { "value": "shoe", "label": "Sapato" },
+            { "value": "silhouette", "label": "Silhueta" },
+            { "value": "bluesky", "label": "Bluesky" },
+            { "value": "facebook", "label": "Facebook" },
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "linkedin", "label": "LinkedIn" },
+            { "value": "pinterest", "label": "Pinterest" },
+            { "value": "snapchat", "label": "Snapchat" },
+            { "value": "spotify", "label": "Spotify" },
+            { "value": "threads", "label": "Threads" },
+            { "value": "tiktok", "label": "TikTok" },
+            { "value": "tumblr", "label": "Tumblr" },
+            { "value": "twitter", "label": "Twitter" },
+            { "value": "vimeo", "label": "Vimeo" },
+            { "value": "youtube", "label": "YouTube" },
+            { "value": "whatsapp", "label": "WhatsApp" },
+            { "value": "snowflake", "label": "Floco de neve" },
+            { "value": "star", "label": "Estrela" },
+            { "value": "stopwatch", "label": "Cronômetro" },
+            { "value": "truck", "label": "Caminhão" },
+            { "value": "washing", "label": "Lavagem" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Título", "default": "Título do item" },
+        {
+          "type": "select",
+          "id": "title_size",
+          "label": "Tamanho do título",
+          "options": [
+            { "value": "p",  "label": "Parágrafo" },
+            { "value": "h1", "label": "Título 1" },
+            { "value": "h2", "label": "Título 2" },
+            { "value": "h3", "label": "Título 3" },
+            { "value": "h4", "label": "Título 4" },
+            { "value": "h5", "label": "Título 5" },
+            { "value": "h6", "label": "Título 6" }
+          ],
+          "default": "h3"
+        },
+        { "type": "richtext", "id": "text", "label": "Texto", "default": "<p>Conteúdo curto sobre sua loja</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Texto com ícones",
+      "category": "Conteúdo",
+      "blocks": [
+        { "type": "item", "settings": { "icon": "box", "title": "Envio gratuito", "title_size": "h3", "text": "<p>Frete cortesia para todas as compras</p>" } },
+        { "type": "item", "settings": { "icon": "chat_bubble", "title": "Suporte humano", "title_size": "h3", "text": "<p>Atendimento dedicado, todos os dias</p>" } },
+        { "type": "item", "settings": { "icon": "lock", "title": "Compra segura", "title_size": "h3", "text": "<p>Transações 100% protegidas</p>" } },
+        { "type": "item", "settings": { "icon": "stopwatch", "title": "Descontos únicos", "title_size": "h3", "text": "<p>Aproveite ofertas exclusivas</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
